@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--header-height) 0 0;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -208,13 +208,6 @@
    Every layer is overscaled by the same amount so parallax translation never
    exposes an edge, and they all share one transform origin so the composition
    stays registered no matter how far a layer drifts. */
-/* No header on this page, so nothing to clear at the top: the collage runs to
-   the very edge of the viewport. base.css reserves header height on <body> for
-   every other page, so that has to be undone here too. */
-body:has(.hero-wanderer) {
-  padding-top: 0;
-}
-
 .hero-wanderer {
   position: relative;
   isolation: isolate;

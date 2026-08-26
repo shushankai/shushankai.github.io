@@ -7,13 +7,11 @@
  */
 
 import { icons, createElement } from 'lucide';
-import { initMobileNav } from './navigation.js';
 import { initFooterWatermark } from './footer-watermark.js';
 import { initWandererParallax } from './wanderer-parallax.js';
 import {
   initScrollAnimations,
   initParallaxBlobs,
-  initHeaderScroll,
   initReadingProgress,
   initTocHighlight,
   initSmoothScroll,
@@ -77,10 +75,8 @@ window.__lucideInit = initLucideIcons;
 
 document.addEventListener('DOMContentLoaded', () => {
   initLucideIcons();
-  initMobileNav();
   initScrollAnimations();
   initParallaxBlobs();
-  initHeaderScroll();
   initReadingProgress();
   initSidebarCards();
   initSmoothScroll();

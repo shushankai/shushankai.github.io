@@ -73,12 +73,16 @@ every page loads `/src/js/main.js`. `tutorials/view.html` additionally loads `bl
 
 ### Duplicated Markup — the main maintenance hazard
 
-The `<head>` block and the footer are **copy-pasted into all seven HTML files**; the
-header is in **six** — `index.html` has none, so its hero runs to the top of the viewport
-(`body:has(.hero-wanderer)` zeroes the padding `base.css` reserves for it). There is no
-templating step. Any change to navigation, the logo, footer columns, CSP, or shared meta
-tags must be applied to every copy, and a partial application is the most common way this
-site breaks. Home is reachable from the footer nav and the two hero CTAs.
+The `<head>` block and the footer are **copy-pasted into all seven HTML files**. There is
+no templating step, so any change to the logo, footer columns, CSP, or shared meta tags
+must be applied seven times; a partial application is the most common way this site breaks.
+
+**There is no header on any page.** It was removed site-wide, so every page starts at the
+top of the viewport and `base.css` reserves no space for one. The footer's Navigate column
+is the only navigation — keep it complete. Everything that existed purely to clear a fixed
+header is gone: `body { padding-top }`, and the `calc(var(--header-height) + …)` hero
+paddings and sticky offsets in `about.css`, `blog.css`, `tutorials.css`, `components.css`
+and `home.css`.
 
 ### CSS Cascade Order
 
@@ -88,15 +92,16 @@ site breaks. Home is reachable from the footer nav and the two hero CTAs.
    the full token reference.
 2. **`reset.css`** — box-sizing, margin resets, `html { overflow-x: hidden }`
 3. **`base.css`** — global type, `.container`, `.section`, utilities, `body { overflow-x: hidden }`
-4. **`components.css`** (1590 lines, the largest file) — header, footer, buttons, cards,
-   tags, blobs, search, sidebar cards, custom cursor, mobile nav, `:focus-visible`
+4. **`components.css`** (the largest file) — footer, buttons, cards, tags, blobs, search,
+   sidebar cards, custom cursor, `:focus-visible`. Its `.header*` and mobile-nav sections
+   are **dead** — see below
 5. **`animations.css`** — `[data-animate]` reveals, stagger delays, `prefers-reduced-motion`
 6. **Page CSS** — responsive overrides live at the bottom of each page file
 
 ### JS Module Wiring
 
-`src/js/main.js` statically imports Lucide, `navigation.js`, `scroll-effects.js`,
-`footer-watermark.js`, and `wanderer-parallax.js`. It owns icon init, sidebar-card selection, blob float class, and
+`src/js/main.js` statically imports Lucide, `scroll-effects.js`, `footer-watermark.js`,
+and `wanderer-parallax.js`. It owns icon init, sidebar-card selection, blob float class, and
 delegated code-copy, and registers global `error`/`unhandledrejection` handlers.
 It lazy-imports two Three.js modules based on DOM presence:
 
@@ -108,8 +113,7 @@ the CSS gradient behind it shows through.
 
 | Module | Exports | Notes |
 |--------|---------|-------|
-| `navigation.js` | `initMobileNav()` | Hamburger nav built at 768px; Escape closes it |
-| `scroll-effects.js` | `initScrollAnimations()`, `initParallaxBlobs()`, `initHeaderScroll()`, `initReadingProgress()`, `initTocHighlight()`, `initSmoothScroll()` | IntersectionObserver with fallback. Constants: `HEADER_HIDE_THRESHOLD`, `SCROLL_OFFSET`, `TOC_ACTIVE_OFFSET` |
+| `scroll-effects.js` | `initScrollAnimations()`, `initParallaxBlobs()`, `initReadingProgress()`, `initTocHighlight()`, `initSmoothScroll()` (plus dead `initHeaderScroll()`) | IntersectionObserver with fallback. Constants: `HEADER_HIDE_THRESHOLD`, `SCROLL_OFFSET`, `TOC_ACTIVE_OFFSET` |
 | `three-setup.js` | `initThreeScene()` | Shader fluid gradient (simplex noise + domain warping + mouse lerp). WebGL feature-detected. Constants: `TIME_INCREMENT`, `MOUSE_LERP_SPEED` |
 | `dna-helix.js` | `initDnaHelix()` | About-page Career Arc helix. Transparent renderer so the page surface shows through. Pauses on tab hide; respects reduced motion. Constants: `HELIX_RADIUS`, `TWIST_PER_STEP`, `ROTATION_SPEED` |
 | `wanderer-parallax.js` | `initWandererParallax()` | Landing-hero collage. Reads `data-depth` (pointer parallax) and `data-rise` (scroll separation) off each layer, so layers are added or reordered in HTML alone. Writes offset **and** overscale into one `transform` — a standalone CSS `scale` plus a JS `transform` are two sources of truth for one box and the layers silently stop painting. Constants: `POINTER_RANGE`, `POINTER_LERP`, `OVERSCALE` |
@@ -117,6 +121,12 @@ the CSS gradient behind it shows through.
 | `notebook-renderer.js` | — (self-executing) | Loaded only by `tutorials/view.html`. Markdown→HTML for notebook cells, DOMPurify sanitization, TOC build, delegated code copy |
 
 **Dead code — do not extend, and prefer deleting over reviving:**
+
+- With the header gone site-wide, `src/js/navigation.js` (`initMobileNav`) is imported by
+  nothing, `initHeaderScroll()` in `scroll-effects.js` is exported but never called, the
+  `.header*` and mobile-nav sections of `components.css` match no markup, and
+  `--header-height` in `variables.css` is unreferenced. All of it was left in place rather
+  than purged, in case a nav returns in some form; delete it if one does not.
 
 - `src/js/quote-system.js` and `src/js/cyberpunk-backdrop.js` are imported by nothing
   (`quote-system.js` is the only consumer of `cyberpunk-backdrop.js`). No HTML file
@@ -235,7 +245,7 @@ the post loads and injects `BlogPosting` JSON-LD. `public/robots.txt` is committ
   drawn *inside* a code block or notebook cell must use these, not `--text-on-*` — that
   mistake produces dark-on-dark text. The One Dark syntax palette is tuned for them.
 - **Fonts**: Space Grotesk (body), Space Mono (code, labels, nav). Weights 400–700 only.
-- **Breakpoints**: 1200 / 768 / 480px. Mobile nav activates at 768px.
+- **Breakpoints**: 1200 / 768 / 480px.
 - **Animations**: declare intent with `data-animate="fade-up|fade-in|slide-left|slide-right|scale-in|text-reveal"`,
   never inline JS. Reveals fire once. Easing is `cubic-bezier(0.16, 1, 0.3, 1)` throughout.
   A `[data-stagger]` parent reveals all children in one shot from JS; the visual stagger
@@ -250,7 +260,7 @@ the post loads and injects `BlogPosting` JSON-LD. `public/robots.txt` is committ
 - **CSS section markers**: `/* ========== SECTION NAME ========== */`.
 - **Accessibility**: `:focus-visible` outlines in `components.css`, `aria-hidden="true"` on
   decorative blobs and SVGs, `aria-label` on icon-only links and search inputs, Escape
-  closes the mobile nav.
+  the only nav is the footer.
 - **Error handling**: global `error`/`unhandledrejection` handlers in `main.js`; every async
   loader has a `.catch()` that falls back to the page's empty state; WebGL, IntersectionObserver,
   and the Clipboard API are all feature-detected with fallbacks.

@@ -3,7 +3,6 @@ body {
   font-size: var(--text-base);
   color: var(--color-text-primary);
   background-color: var(--surface);
-  padding-top: var(--header-height);
   overflow-x: hidden; /* Prevent horizontal scroll from 100vw elements */
 }
 
