@@ -50,14 +50,14 @@
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.3);
+  text-shadow: 0 1px 4px rgba(var(--surface-ink-rgb), 0.3);
   animation: scroll-pulse 3s ease-in-out infinite;
 }
 
 .apple-mouse-icon {
   width: 20px;
   height: 34px;
-  filter: drop-shadow(0 1px 3px rgba(255, 255, 255, 0.3));
+  filter: drop-shadow(0 1px 3px rgba(var(--surface-ink-rgb), 0.3));
   animation: mouse-float 2s ease-in-out infinite;
 }
 
@@ -113,7 +113,7 @@
 .hero-name {
   font-size: clamp(4rem, 10vw, 9rem);
   font-weight: 700;
-  color: var(--color-text-heading);
+  color: var(--text-on-surface);
   line-height: 1;
   letter-spacing: -0.04em;
   -webkit-text-stroke: 1.5px var(--color-text-heading);
@@ -124,7 +124,7 @@
 .hero-role {
   font-family: var(--font-mono);
   font-size: var(--text-lg);
-  color: var(--color-text-secondary);
+  color: var(--text-on-surface-muted);
   letter-spacing: 0.08em;
   font-weight: 700;
   margin-top: var(--space-2);
@@ -187,7 +187,7 @@
 .hero-quote-text {
   font-size: clamp(1.75rem, 3.5vw, 2.75rem);
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   line-height: 1.3;
   letter-spacing: -0.01em;
   margin-bottom: var(--space-6);
@@ -197,27 +197,140 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-style: normal;
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-/* ========== DARK CARD SECTIONS ========== */
-.dark-section {
-  background: #0A0A0A;
-  color: #FFFFFF;
-  padding: var(--space-28) 0;
-  position: relative;
+/* ========== WANDERER HERO COLLAGE ========== */
+
+/* The collage is a stack of full-bleed cutout layers behind the hero content.
+   Every layer is overscaled by the same amount so parallax translation never
+   exposes an edge, and they all share one transform origin so the composition
+   stays registered no matter how far a layer drifts. */
+/* No header on this page, so nothing to clear at the top: the collage runs to
+   the very edge of the viewport. base.css reserves header height on <body> for
+   every other page, so that has to be undone here too. */
+body:has(.hero-wanderer) {
+  padding-top: 0;
 }
 
-.dark-section::before {
-  content: '';
+.hero-wanderer {
+  position: relative;
+  isolation: isolate;
+  padding-top: 0;
+  /* The wanderer stands dead centre of the painting, which is exactly where a
+     centred headline lands. Drop the content to the lower third so the figure
+     owns the frame and the type sits beneath him rather than across him. */
+  align-items: flex-end;
+  /* Only the tear to clear now, so the content sits lower and more of the
+     summit rock stays in view beneath it. */
+  padding-bottom: clamp(5rem, 9vh, 7.5rem);
+  background: #B9BDC4; /* the painting's sky tone, so nothing flashes white */
+}
+
+.wanderer-stage {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-  pointer-events: none;
   z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wanderer-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The source is 16:9, so the hero crops almost nothing and the whole
+     composition stays in frame. Reframing is this one value, never a
+     regenerate. */
+  object-position: 50% 50%;
+  /* Headroom for the parallax shift, uniform so layers stay aligned. Once
+     wanderer-parallax.js takes over it writes this into the same transform it
+     uses for the offset, so there is only ever one source of truth. */
+  transform: scale(1.16);
+  will-change: transform;
+}
+
+/* Sits above the layers, below the content. Without it the mono role labels
+   land on the brightest part of the fog and disappear. */
+.wanderer-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(12, 16, 24, 0.30) 0%,
+      transparent 26%,
+      transparent 46%,
+      rgba(12, 16, 24, 0.58) 88%
+    );
+}
+
+/* Torn lower edge, handing the painting off to the light page below. The
+   speckle band above it is the same halftone language as the footer statement. */
+.wanderer-tear {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 4;
+  pointer-events: none;
+  height: clamp(26px, 3vw, 46px);
+}
+
+.wanderer-tear svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wanderer-tear path {
+  fill: var(--surface);
+}
+
+/* Content and chrome sit above the collage and read light against it. */
+.hero-wanderer .container {
+  position: relative;
+  z-index: 3;
+}
+
+/* Content now occupies the lower third, where the indicator used to sit. */
+.hero-wanderer .hero-scroll-indicator {
+  display: none;
+}
+
+.hero-wanderer .hero-name {
+  color: var(--text-on-surface-inverse);
+  -webkit-text-stroke: 0;
+  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.55);
+}
+
+.hero-wanderer .hero-role,
+.hero-wanderer .hero-scroll-indicator {
+  color: #E8E4D9;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* No pointer to follow and no motion budget: the collage is simply a picture. */
+@media (prefers-reduced-motion: reduce) {
+  .wanderer-layer {
+    transform: none !important;
+    will-change: auto;
+  }
+}
+
+/* ========== DARK CARD SECTIONS ========== */
+.dark-section {
+  background: var(--surface);
+  color: var(--text-on-surface);
+  padding: var(--space-28) 0;
+  position: relative;
 }
 
 .dark-section > .container {
@@ -234,20 +347,20 @@
 }
 
 .dark-section-header .section-title {
-  color: #FFFFFF;
+  color: var(--text-on-surface);
 }
 
 .dark-section-header .view-all-link {
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
 }
 
 .dark-section-header .view-all-link:hover {
-  color: #FFFFFF;
+  color: var(--text-on-surface);
 }
 
 .dark-card-grid {
   display: grid;
-  border: 1px solid #333;
+  border: 1px solid var(--surface-border-strong);
   border-radius: 0;
   position: relative;
 }
@@ -261,17 +374,17 @@
   z-index: 1;
   background:
     /* Top-left L-bracket: ┌ */
-    linear-gradient(#333, #333) left 0 top 0 / 1px 16px no-repeat,
-    linear-gradient(#333, #333) left 0 top 0 / 16px 1px no-repeat,
+    linear-gradient(var(--surface-border-strong), var(--surface-border-strong)) left 0 top 0 / 1px 16px no-repeat,
+    linear-gradient(var(--surface-border-strong), var(--surface-border-strong)) left 0 top 0 / 16px 1px no-repeat,
     /* Top-right L-bracket: ┐ */
-    linear-gradient(#333, #333) right 0 top 0 / 1px 16px no-repeat,
-    linear-gradient(#333, #333) right 0 top 0 / 16px 1px no-repeat,
+    linear-gradient(var(--surface-border-strong), var(--surface-border-strong)) right 0 top 0 / 1px 16px no-repeat,
+    linear-gradient(var(--surface-border-strong), var(--surface-border-strong)) right 0 top 0 / 16px 1px no-repeat,
     /* Bottom-left L-bracket: └ */
-    linear-gradient(#333, #333) left 0 bottom 0 / 1px 16px no-repeat,
-    linear-gradient(#333, #333) left 0 bottom 0 / 16px 1px no-repeat,
+    linear-gradient(var(--surface-border-strong), var(--surface-border-strong)) left 0 bottom 0 / 1px 16px no-repeat,
+    linear-gradient(var(--surface-border-strong), var(--surface-border-strong)) left 0 bottom 0 / 16px 1px no-repeat,
     /* Bottom-right L-bracket: ┘ */
-    linear-gradient(#333, #333) right 0 bottom 0 / 1px 16px no-repeat,
-    linear-gradient(#333, #333) right 0 bottom 0 / 16px 1px no-repeat;
+    linear-gradient(var(--surface-border-strong), var(--surface-border-strong)) right 0 bottom 0 / 1px 16px no-repeat,
+    linear-gradient(var(--surface-border-strong), var(--surface-border-strong)) right 0 bottom 0 / 16px 1px no-repeat;
 }
 
 .dark-card-grid.cols-3 {
@@ -284,8 +397,8 @@
 
 .dark-card {
   padding: 48px 40px;
-  border-right: 1px solid #333;
-  border-bottom: 1px solid #333;
+  border-right: 1px solid var(--surface-border-strong);
+  border-bottom: 1px solid var(--surface-border-strong);
   transition: background var(--transition-base);
 }
 
@@ -294,7 +407,7 @@
     radial-gradient(ellipse at 85% 15%, rgba(139, 92, 246, 0.15), transparent 60%),
     radial-gradient(ellipse at 95% 40%, rgba(236, 72, 153, 0.12), transparent 50%),
     radial-gradient(ellipse at 75% 5%, rgba(251, 146, 60, 0.08), transparent 45%),
-    #0A0A0A;
+    var(--surface);
 }
 
 /* Remove right border on last column */
@@ -336,14 +449,14 @@
 .dark-card-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   margin-bottom: var(--space-3);
   line-height: 1.4;
 }
 
 .dark-card-desc {
   font-size: 0.875rem;
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   line-height: 1.6;
   margin-bottom: var(--space-6);
 }
@@ -360,13 +473,13 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-sm);
-  color: #D1D5DB;
+  color: var(--text-on-surface-secondary);
 }
 
 .dark-card-features li svg {
   width: 16px;
   height: 16px;
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   flex-shrink: 0;
 }
 
@@ -379,7 +492,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   padding: 12px 24px;
   background: #5B21B6;
   border: none;
@@ -436,7 +549,7 @@
   gap: 0;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  border: 1px solid #333;
+  border: 1px solid var(--surface-border-strong);
   border-radius: 0;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -468,12 +581,12 @@
 .dark-card-tag {
   display: inline-block;
   padding: 4px 12px;
-  border: 1px solid #333;
+  border: 1px solid var(--surface-border-strong);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: #9CA3AF;
-  background: rgba(255,255,255,0.06);
+  color: var(--text-on-surface-muted);
+  background: rgba(var(--surface-ink-rgb), 0.06);
 }
 
 .dark-card-link {
@@ -511,14 +624,14 @@
 .cta-heading {
   font-size: clamp(2rem, 4vw, 3.5rem);
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   margin-bottom: var(--space-4);
   line-height: 1.2;
 }
 
 .cta-subtitle {
   font-size: var(--text-lg);
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   line-height: 1.6;
   margin-bottom: var(--space-8);
 }
@@ -602,7 +715,7 @@
   .dark-card-grid.cols-2 .dark-card:nth-last-child(-n+2),
   .dark-card-grid.cols-featured .dark-card:nth-last-child(-n+2),
   .dark-card-grid.cols-asymmetric .dark-card:nth-last-child(-n+2) {
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--surface-border-strong);
   }
 
   .dark-card:last-child {
@@ -624,7 +737,7 @@
   .dark-card-carousel .dark-card {
     min-width: 100%;
     border-right: none;
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--surface-border-strong);
   }
 
   .dark-card-carousel .dark-card:last-child {

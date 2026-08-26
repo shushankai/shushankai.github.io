@@ -8,6 +8,8 @@
 
 import { icons, createElement } from 'lucide';
 import { initMobileNav } from './navigation.js';
+import { initFooterWatermark } from './footer-watermark.js';
+import { initWandererParallax } from './wanderer-parallax.js';
 import {
   initScrollAnimations,
   initParallaxBlobs,
@@ -84,6 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initSmoothScroll();
   initTocHighlight();
   initBlobFloating();
+  initFooterWatermark();
+  initWandererParallax();
   // Lazy-load Three.js only when a canvas container exists on the page
   const heroCanvas = document.querySelector('.three-canvas-container');
   if (heroCanvas) {

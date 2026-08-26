@@ -47,7 +47,7 @@ body:has(.tutorials-hero) .sidebar-card.active-teal {
 .tutorials-empty {
   text-align: center;
   padding: var(--space-16) 0;
-  color: #6B7280;
+  color: var(--text-on-surface-faint);
 }
 
 .tutorials-empty p {
@@ -237,14 +237,20 @@ body:has(.tutorials-hero) .sidebar-card.active-teal {
   border-radius: var(--radius-lg);
 }
 
+/* The execution-count badge is absolutely positioned over the code header, so
+   the header's own label has to start clear of it. */
+.nb-cell-code .code-block-header {
+  padding-left: calc(var(--space-4) + 44px);
+}
+
 .nb-cell-number {
   position: absolute;
   top: 12px;
   left: 12px;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: #6B7280;
-  background: #2D2D2D;
+  color: var(--code-ink-muted);
+  background: var(--code-surface-header);
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   z-index: 2;
@@ -252,12 +258,12 @@ body:has(.tutorials-hero) .sidebar-card.active-teal {
 
 /* Output blocks */
 .nb-output {
-  background: #1E1E1E;
-  border-top: 1px solid #333;
+  background: var(--code-surface-output);
+  border-top: 1px solid var(--code-surface-border);
   padding: var(--space-4) var(--space-6);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: #D1D5DB;
+  color: var(--code-ink);
   overflow-x: auto;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   white-space: pre-wrap;
@@ -277,13 +283,13 @@ body:has(.tutorials-hero) .sidebar-card.active-teal {
 }
 
 .nb-output-error {
-  background: #2D1B1B;
-  color: #FCA5A5;
+  background: var(--code-surface-error);
+  color: var(--code-ink-error);
 }
 
 .nb-output-html {
   padding: var(--space-4);
-  background: #1E1E1E;
+  background: var(--code-surface-output);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   overflow-x: auto;
 }
@@ -298,13 +304,13 @@ body:has(.tutorials-hero) .sidebar-card.active-teal {
 .nb-output-html th,
 .nb-output-html td {
   padding: 8px 12px;
-  border: 1px solid #333;
+  border: 1px solid var(--code-surface-border);
   text-align: left;
-  color: #D1D5DB;
+  color: var(--code-ink);
 }
 
 .nb-output-html th {
-  background: #2D2D2D;
+  background: var(--code-surface-header);
   font-weight: 600;
 }
 

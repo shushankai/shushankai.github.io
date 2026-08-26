@@ -1,10 +1,5 @@
 /* ========== DARK PAGE BACKGROUND ========== */
-body:has(.about-hero) {
-  background-color: #0A0A0A;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
+/* Dark floor now lives in base.css; .about-hero only marks the page. */
 /* ========== ABOUT HERO ========== */
 .about-hero {
   padding: calc(var(--header-height) + var(--space-20)) 0 var(--space-20);
@@ -40,8 +35,8 @@ body:has(.about-hero) {
   top: -36px;
   width: 70px;
   height: calc(36px + 0.9em);
-  border-left: 2px solid rgba(255, 255, 255, 0.45);
-  border-bottom: 2px solid rgba(255, 255, 255, 0.45);
+  border-left: 2px solid rgba(var(--surface-ink-rgb), 0.45);
+  border-bottom: 2px solid rgba(var(--surface-ink-rgb), 0.45);
 }
 
 
@@ -80,7 +75,7 @@ body:has(.about-hero) {
 .career-arc-title {
   font-size: clamp(2.2rem, 5vw, 3.5rem);
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   line-height: 1.2;
   margin-bottom: var(--space-6);
 }
@@ -96,14 +91,14 @@ body:has(.about-hero) {
   top: -36px;
   width: 70px;
   height: calc(36px + 0.9em);
-  border-left: 2px solid rgba(255, 255, 255, 0.25);
-  border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+  border-left: 2px solid rgba(var(--surface-ink-rgb), 0.25);
+  border-bottom: 2px solid rgba(var(--surface-ink-rgb), 0.25);
 }
 
 .career-arc-bio p {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   line-height: 1.8;
   margin-bottom: var(--space-5);
 }
@@ -123,7 +118,7 @@ body:has(.about-hero) {
 }
 
 .art-section .section-title {
-  color: #FFFFFF;
+  color: var(--text-on-surface);
 }
 
 .art-section .section-header {
@@ -138,14 +133,14 @@ body:has(.about-hero) {
 
 .art-card {
   background: transparent;
-  border: 1px solid #222;
+  border: 1px solid var(--surface-border);
   border-radius: var(--radius-xl);
   overflow: hidden;
   transition: all var(--transition-base);
 }
 
 .art-card:hover {
-  background: #111;
+  background: var(--surface-raised);
   transform: translateY(-2px);
 }
 
@@ -176,26 +171,26 @@ body:has(.about-hero) {
 .art-card-title {
   font-size: var(--text-lg);
   font-weight: 600;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   margin-bottom: var(--space-1);
 }
 
 .art-card-artist {
   font-size: var(--text-sm);
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   margin-bottom: var(--space-3);
 }
 
 .art-card-desc {
   font-size: var(--text-sm);
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   line-height: 1.6;
 }
 
 /* Dark-friendly tag overrides for about page */
 .art-card .tag-default {
-  background: rgba(255, 255, 255, 0.08);
-  color: #9CA3AF;
+  background: rgba(var(--surface-ink-rgb), 0.08);
+  color: var(--text-on-surface-muted);
 }
 
 .art-card .tag-accent {
@@ -224,7 +219,7 @@ body:has(.about-hero) {
 }
 
 .interests-section .section-title {
-  color: #FFFFFF;
+  color: var(--text-on-surface);
 }
 
 .interests-grid {
@@ -235,14 +230,14 @@ body:has(.about-hero) {
 
 .interest-card {
   background: transparent;
-  border: 1px solid #222;
+  border: 1px solid var(--surface-border);
   border-radius: var(--radius-xl);
   padding: var(--space-8);
   transition: all var(--transition-base);
 }
 
 .interest-card:hover {
-  background: #111;
+  background: var(--surface-raised);
   transform: translateY(-2px);
 }
 
@@ -279,13 +274,13 @@ body:has(.about-hero) {
 .interest-title {
   font-size: var(--text-lg);
   font-weight: 600;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   margin-bottom: var(--space-3);
 }
 
 .interest-desc {
   font-size: var(--text-sm);
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   line-height: 1.6;
 }
 
@@ -299,7 +294,7 @@ body:has(.about-hero) {
 }
 
 .philosophy-section .section-title {
-  color: #FFFFFF;
+  color: var(--text-on-surface);
 }
 
 .philosophy-grid {
@@ -327,7 +322,7 @@ body:has(.about-hero) {
 .about-quote-text {
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   line-height: 1.3;
   letter-spacing: -0.01em;
   margin-bottom: var(--space-4);
@@ -337,14 +332,14 @@ body:has(.about-hero) {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-style: normal;
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .philosophy-text {
   font-size: var(--text-base);
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   line-height: 1.8;
   margin-bottom: var(--space-6);
 }
@@ -382,23 +377,23 @@ body:has(.about-hero) {
 .principle-content h4 {
   font-size: var(--text-base);
   font-weight: 600;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   margin-bottom: var(--space-2);
 }
 
 .principle-content p {
   font-size: var(--text-sm);
-  color: #9CA3AF;
+  color: var(--text-on-surface-muted);
   line-height: 1.6;
 }
 
 /* ========== TECH STACK MARQUEE ========== */
 .stack-section {
-  background: #0A0A0A;
+  background: var(--surface);
   padding: var(--space-12) 0 var(--space-16);
   overflow: hidden;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  border-top: 1px solid rgba(var(--surface-ink-rgb), 0.15);
+  border-bottom: 1px solid rgba(var(--surface-ink-rgb), 0.15);
 }
 
 .stack-marquee {
@@ -421,7 +416,7 @@ body:has(.about-hero) {
   font-family: var(--font-mono);
   font-size: var(--text-lg);
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(var(--surface-ink-rgb), 0.35);
   white-space: nowrap;
   letter-spacing: 0.02em;
   flex-shrink: 0;
@@ -436,7 +431,7 @@ body:has(.about-hero) {
   font-family: var(--font-body);
   font-size: var(--text-2xl);
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--text-on-surface);
   text-align: center;
   letter-spacing: -0.01em;
 }

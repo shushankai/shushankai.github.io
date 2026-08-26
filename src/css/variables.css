@@ -6,8 +6,8 @@
   --color-text-muted: #64748B;
 
   /* Accent colors */
-  --color-accent: #6B8FFF;
-  --color-accent-alt: #5B7FFF;
+  --color-accent: #4263EB;
+  --color-accent-alt: #3B55D9;
   --color-accent-yellow: #FFE66D;
   --color-green: #4ECDC4;
   --color-green-alt: #059669;
@@ -24,6 +24,38 @@
   --color-bg-light: #F9FAFB;
   --color-bg-dark: #1A1A1A;
   --color-bg-dark-secondary: #2A2A2A;
+
+  /* ---------- Surface palette ----------
+     The page surfaces and the text that sits on them. These were hardcoded
+     inline across every stylesheet, which is what made a theme change a
+     find-and-replace; defined here, the whole site re-themes from one block.
+     The "inverse" pair is the flipped surface used by hover highlights. */
+  --surface: #FFFFFF;
+  --surface-raised: #F6F6F4;
+  --surface-border: #E6E6E2;
+  --surface-border-strong: #D2D2CC;
+  --surface-inverse: #111111;
+
+  --text-on-surface: #111111;
+  --text-on-surface-secondary: #3F3F46;
+  --text-on-surface-muted: #52525B;
+  --text-on-surface-faint: #6B6B73;
+  --text-on-surface-inverse: #FFFFFF;
+
+  /* Code keeps a dark surface on the light page — the One Dark syntax palette
+     below is tuned for it, and a dark block is the clearer accent on paper.
+     Anything drawn *inside* a code surface must use these, not --text-on-*. */
+  --code-surface: #1A1A1A;
+  --code-surface-header: #2D2D2D;
+  --code-surface-border: #3D3D3D;
+  --code-ink: #E5E7EB;
+  --code-ink-muted: #9CA3AF;
+  --code-surface-output: #1E1E1E;
+  --code-surface-error: #2D1B1B;
+  --code-ink-error: #FCA5A5;
+
+  /* Bare RGB triple, for the alpha overlays that tint a surface. */
+  --surface-ink-rgb: 17, 17, 17;
 
   /* Borders */
   --color-border: #E5E7EB;

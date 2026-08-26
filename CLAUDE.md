@@ -6,160 +6,251 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 npm install          # Install dependencies
-npm run dev          # Dev server (runs pre-build scripts, then Vite)
+npm run dev          # Pre-build scripts, then Vite dev server
 npm run build        # Production build → dist/
-npm run preview      # Preview production build locally
-npm run lint         # ESLint (flat config, ESM)
-npm run format       # Prettier (auto-fix)
+npm run preview      # Serve the production build locally
+npm run lint         # ESLint — src/ only (see caveat below)
+npm run format       # Prettier — src/ only
 ```
 
-Pre-build hooks (`predev`/`prebuild`) automatically run before dev/build:
-1. `node src/js/build-notebooks.js` — scans `tutorials/notebooks/*.ipynb`, generates `tutorials/_notebooks.json` and `tutorials/_rendered/`
-2. `node src/js/build-blog.js` — fetches Substack RSS feed, generates `blog/_posts.json` and `blog/_rendered/`
-3. `node src/js/build-sitemap.js` — generates `public/sitemap.xml` from static pages + blog/tutorial slugs
+There is **no test suite** and no test runner configured. CI quality gates are `npm audit`
+(non-blocking), `npm run lint`, a successful build, and a `dist/index.html` existence check.
 
-Generated files (`_notebooks.json`, `_rendered/`, `_posts.json`, `sitemap.xml`) are gitignored and must be rebuilt.
+`npm run lint` only covers `src/`. The inline `<script type="module">` blocks in
+`blog/index.html`, `blog/post.html`, `projects/index.html`, and `tutorials/index.html`
+hold real application logic and are **never linted or formatted** — review those by hand.
 
-Deploys to GitHub Pages via `.github/workflows/deploy.yml` on push to main. CI runs `npm audit`, `npm run lint`, build, and output verification before deploying.
+## Content Build Pipeline
+
+`predev`/`prebuild` run three generators before Vite starts. All three write into `public/`,
+so Vite serves them at the site root and copies them into `dist/` verbatim.
+
+| Script | Reads | Writes |
+|---|---|---|
+| `src/js/build-notebooks.js` | `tutorials/notebooks/*.ipynb` | `public/tutorials/_notebooks.json`, `public/tutorials/_rendered/<slug>.json` |
+| `src/js/build-blog.js` | Substack RSS (`shushankrecentendeavors.substack.com/feed`) | `public/blog/_posts.json`, `public/blog/_rendered/<slug>.json` |
+| `src/js/build-sitemap.js` | the two index JSONs above | `public/sitemap.xml` |
+
+Client code fetches these by absolute path (`/blog/_posts.json`, `/tutorials/_rendered/<slug>.json`),
+which is why the outputs must land in `public/` and not next to the HTML.
+
+**Generated output is only partly gitignored, and that is deliberate:**
+
+- `public/blog/_posts.json` and `public/blog/_rendered/` are **committed**. `build-blog.js`
+  falls back to the existing files when the RSS fetch fails, so committing them keeps
+  offline and rate-limited builds from silently publishing an empty blog. When a build
+  legitimately pulls new posts, commit the regenerated files.
+- `public/tutorials/*` and `public/sitemap.xml` are gitignored and must be rebuilt.
+
+The ignore globs in `eslint.config.js` (`blog/_rendered/`, `tutorials/_rendered/`) point at
+the pre-`public/` layout and no longer match anything; they are harmless because lint is
+scoped to `src/`.
+
+Deploys run on push to `main` via `.github/workflows/deploy.yml` → GitHub Pages.
 
 ## Architecture
 
-**No frameworks.** Pure HTML + vanilla CSS + vanilla JS, bundled by Vite.
+**No frameworks.** Hand-written HTML + vanilla CSS + vanilla JS, bundled by Vite.
 
 ### Multi-Page Setup
 
-Vite is configured with 7 HTML entry points in `vite.config.js`:
+Seven HTML entry points are declared in `vite.config.js`; Vite code-splits per entry and
+isolates Three.js into its own chunk via `manualChunks`.
 
 | Entry | Page |
 |-------|------|
-| `index.html` | Home — centered hero ("yo!" + name + subtitle + CTAs) over Three.js gradient, Latest Articles (2 real posts), Tutorials (2 cards), Recent Work (2 projects) |
-| `about/index.html` | About — hero, Career Arc (Three.js DNA helix + prose), tech stack marquee, art inspirations, current interests, learning philosophy |
-| `blog/index.html` | Blog listing — centered hero, filter pills, search box, split layout (sidebar + preview panel with blobs) |
-| `blog/post.html` | Blog post — dark editorial hero (dotted grid bg, L-connector, author row), sticky TOC sidebar, dark theme article body. Subtitle uses HTML entity decoding via temporary DOM element. |
-| `projects/index.html` | Projects listing — centered hero, filter pills (ML/Tools/Viz), split layout (sidebar + preview panel with blobs), inline JS with project data |
-| `tutorials/index.html` | Tutorials listing — centered hero, filter pills by difficulty, split layout (sidebar + preview panel with blobs) |
-| `tutorials/view.html` | Jupyter notebook viewer — sidebar has TOC only (no Notebook Info card) |
+| `index.html` | Home |
+| `about/index.html` | About |
+| `blog/index.html` | Blog listing (split layout) |
+| `blog/post.html` | Blog post — dark editorial theme |
+| `projects/index.html` | Projects listing (split layout) |
+| `tutorials/index.html` | Tutorials listing (split layout) |
+| `tutorials/view.html` | Jupyter notebook viewer |
 
-Each page imports `src/js/main.js` (shared) plus page-specific CSS. Vite code-splits per entry. Three.js is isolated into its own chunk via `manualChunks` in `vite.config.js`.
+Every page loads the same five stylesheets in fixed order plus one page stylesheet, and
+every page loads `/src/js/main.js`. `tutorials/view.html` additionally loads `blog.css`
+(it reuses the dark article body) and `/src/js/notebook-renderer.js`.
+
+### Duplicated Markup — the main maintenance hazard
+
+The `<head>` block and the footer are **copy-pasted into all seven HTML files**; the
+header is in **six** — `index.html` has none, so its hero runs to the top of the viewport
+(`body:has(.hero-wanderer)` zeroes the padding `base.css` reserves for it). There is no
+templating step. Any change to navigation, the logo, footer columns, CSP, or shared meta
+tags must be applied to every copy, and a partial application is the most common way this
+site breaks. Home is reachable from the footer nav and the two hero CTAs.
 
 ### CSS Cascade Order
 
-Files are imported in this order — each layer builds on the previous:
+1. **`variables.css`** — every design token. Also **redefines the spacing scale inside
+   `@media` blocks** at 1200/768/480px, so responsive rhythm is token-driven; do not add
+   per-page spacing media queries when shrinking a token would do. `DESIGN_RULES.md` is
+   the full token reference.
+2. **`reset.css`** — box-sizing, margin resets, `html { overflow-x: hidden }`
+3. **`base.css`** — global type, `.container`, `.section`, utilities, `body { overflow-x: hidden }`
+4. **`components.css`** (1590 lines, the largest file) — header, footer, buttons, cards,
+   tags, blobs, search, sidebar cards, custom cursor, mobile nav, `:focus-visible`
+5. **`animations.css`** — `[data-animate]` reveals, stagger delays, `prefers-reduced-motion`
+6. **Page CSS** — responsive overrides live at the bottom of each page file
 
-1. **`variables.css`** — All design tokens (colors, spacing, typography, radii, shadows, transitions). This is the single source of truth for the design system. See `DESIGN_RULES.md` for the full reference.
-2. **`reset.css`** — Box-sizing, margin resets
-3. **`base.css`** — Global typography, `.container`, `.section`, utility classes
-4. **`components.css`** — Shared components: header, footer (3-column grid with `//` prefixed mono labels, vertical border separators), buttons (glow line effects), cards, tags, blobs, search, sidebar cards, literary quotes (terminal-style), cyberpunk backdrop, custom cursor, mobile nav, `:focus-visible` accessibility styles
-5. **`animations.css`** — Scroll-triggered animations (`data-animate`), hover effects, `prefers-reduced-motion` support
-6. **Page-specific CSS** — Each page has its own file with responsive overrides at the bottom
+### JS Module Wiring
 
-### JS Module Structure
+`src/js/main.js` statically imports Lucide, `navigation.js`, `scroll-effects.js`,
+`footer-watermark.js`, and `wanderer-parallax.js`. It owns icon init, sidebar-card selection, blob float class, and
+delegated code-copy, and registers global `error`/`unhandledrejection` handlers.
+It lazy-imports two Three.js modules based on DOM presence:
 
-`src/js/main.js` is a slim orchestrator (~175 lines) that imports and initializes all modules on DOMContentLoaded:
+- `.three-canvas-container` exists → `three-setup.js` (all heroes **except** home)
+- `#dna-canvas` exists → `dna-helix.js`
 
-| Module | Exports | Description |
-|--------|---------|-------------|
-| `main.js` | — | Entry point. Lucide icons, sidebar cards, blob floating, code copy (with clipboard fallback), global error handlers. Lazy-loads `three-setup.js` when `.three-canvas-container` exists and `dna-helix.js` when `#dna-canvas` exists. |
-| `navigation.js` | `initMobileNav()` | Mobile hamburger nav (created at 768px). Escape key closes nav. |
-| `scroll-effects.js` | `initScrollAnimations()`, `initParallaxBlobs()`, `initHeaderScroll()`, `initReadingProgress()`, `initTocHighlight()`, `initSmoothScroll()` | All scroll-related behaviors. IntersectionObserver with fallback for older browsers. Named constants: `HEADER_HIDE_THRESHOLD`, `SCROLL_OFFSET`, `TOC_ACTIVE_OFFSET`. |
-| `quote-system.js` | `initQuoteRotation()` | Typewriter + glitch quote rotation in terminal chrome. Named constants: `TYPEWRITER_SPEED_MS`, `QUOTE_HOLD_MS`. |
-| `cyberpunk-backdrop.js` | `injectCyberpunkBackdrop()` | Grid of animated mini-terminals behind quote sections (full-width pages only). Pauses when tab is hidden (`visibilitychange`). Reduced terminal count on mobile (15 vs 30). Named constants: `CYBERPUNK_UPDATE_MS`, `DESKTOP_TERMINAL_COUNT`, `MOBILE_TERMINAL_COUNT`. |
-| `three-setup.js` | `initThreeScene()` | Three.js shader-based fluid gradient with simplex noise, domain warping, and mouse tracking. WebGL detection with graceful fallback. Uses named imports (tree-shaken). Named constants: `TIME_INCREMENT`, `MOUSE_LERP_SPEED`. |
-| `dna-helix.js` | `initDnaHelix()` | Three.js 3D DNA double helix for the about page Career Arc section. White spheres (`MeshStandardMaterial`) connected by thin white rungs. Transparent renderer so CSS dotted-grid background shows through. Dynamically sizes pair count to fill container height. Slow Y-axis rotation (`0.003 rad/frame`). Pauses when tab hidden. Respects `prefers-reduced-motion`. Named constants: `HELIX_RADIUS`, `TWIST_PER_STEP`, `ROTATION_SPEED`. |
-| `notebook-renderer.js` | — (self-executing) | Client-side Markdown→HTML renderer for Jupyter notebook cells. DOMPurify sanitization. Event delegation for code copy (no inline onclick). Slug validation. |
-| `utils.js` | `escapeHtml()`, `sanitizeUrl()`, `validateSlug()` | Shared security utilities for XSS prevention and input validation. |
+Both lazy imports fail soft: on WebGL absence or import failure the canvas is hidden and
+the CSS gradient behind it shows through.
 
-### Build Scripts
+| Module | Exports | Notes |
+|--------|---------|-------|
+| `navigation.js` | `initMobileNav()` | Hamburger nav built at 768px; Escape closes it |
+| `scroll-effects.js` | `initScrollAnimations()`, `initParallaxBlobs()`, `initHeaderScroll()`, `initReadingProgress()`, `initTocHighlight()`, `initSmoothScroll()` | IntersectionObserver with fallback. Constants: `HEADER_HIDE_THRESHOLD`, `SCROLL_OFFSET`, `TOC_ACTIVE_OFFSET` |
+| `three-setup.js` | `initThreeScene()` | Shader fluid gradient (simplex noise + domain warping + mouse lerp). WebGL feature-detected. Constants: `TIME_INCREMENT`, `MOUSE_LERP_SPEED` |
+| `dna-helix.js` | `initDnaHelix()` | About-page Career Arc helix. Transparent renderer so the page surface shows through. Pauses on tab hide; respects reduced motion. Constants: `HELIX_RADIUS`, `TWIST_PER_STEP`, `ROTATION_SPEED` |
+| `wanderer-parallax.js` | `initWandererParallax()` | Landing-hero collage. Reads `data-depth` (pointer parallax) and `data-rise` (scroll separation) off each layer, so layers are added or reordered in HTML alone. Writes offset **and** overscale into one `transform` — a standalone CSS `scale` plus a JS `transform` are two sources of truth for one box and the layers silently stop painting. Constants: `POINTER_RANGE`, `POINTER_LERP`, `OVERSCALE` |
+| `footer-watermark.js` | `initFooterWatermark()` | Footer statement as a halftone dot field that scatters from the pointer and springs back. Samples the element's own computed font/align/wrap so dots land where the CSS text sat. Gated on the glyph ink box, not the element box |
+| `notebook-renderer.js` | — (self-executing) | Loaded only by `tutorials/view.html`. Markdown→HTML for notebook cells, DOMPurify sanitization, TOC build, delegated code copy |
 
-| Script | Description |
-|--------|-------------|
-| `build-blog.js` | Fetches Substack RSS → parses XML → sanitizes HTML with DOMPurify (jsdom) → writes rendered JSON |
-| `build-notebooks.js` | Processes `.ipynb` files → sanitizes HTML outputs with DOMPurify (jsdom) → writes rendered JSON |
-| `build-sitemap.js` | Generates `public/sitemap.xml` from static pages + blog slugs + tutorial slugs |
+**Dead code — do not extend, and prefer deleting over reviving:**
 
-### Content Pipeline
+- `src/js/quote-system.js` and `src/js/cyberpunk-backdrop.js` are imported by nothing
+  (`quote-system.js` is the only consumer of `cyberpunk-backdrop.js`). No HTML file
+  contains `.literary-quote` or `data-quotes` any more, so the CSS that dressed them is
+  unreferenced too: the `LITERARY QUOTES` and `CYBERPUNK BACKDROP` sections of
+  `components.css` (lines ~644-911), its `RESPONSIVE: LITERARY QUOTES` section
+  (~1514-1529), and two `.post-sidebar .literary-quote` rules in `blog.css`. The visible
+  quotes on the home and about pages are plain static `<blockquote class="hero-quote">`
+  and `.about-quote` markup with no JS behind them.
+- `src/js/utils.js` (`escapeHtml`, `sanitizeUrl`, `validateSlug`) is imported by nothing.
+  Every call site rolled its own copy instead — see the escaping note under Security.
+- `data-particles="…"` appears on the canvas div of six pages but `three-setup.js` takes
+  its options parameter as `_options` and ignores it. Changing the number does nothing.
 
-Blog posts and tutorials are generated at build time, not authored as static HTML:
-- **Blog**: Fetched from Substack RSS → parsed → sanitized with DOMPurify → rendered to `blog/_rendered/` with metadata in `blog/_posts.json`
-- **Tutorials**: Jupyter `.ipynb` files in `tutorials/notebooks/` → processed → sanitized with DOMPurify → metadata in `tutorials/_notebooks.json`, cells in `tutorials/_rendered/`
-- Client-side JS reads the JSON indexes and renders content dynamically
+### Split Layout Pattern (blog / tutorials / projects listings)
 
-### Literary Quote System
+All three listing pages share one shape: centered hero over a Three.js canvas → controls →
+a 320px left sidebar of clickable `.sidebar-card`s → a right preview panel with parallax
+blobs → a hidden `#<page>-empty` section shown when the data set is empty.
 
-The `.literary-quote` component uses `data-quotes` JSON attributes for rotating quotes. JS wraps content in `.terminal-chrome` (terminal UI). On full-width pages (those with `.container` parent — home, about), `injectCyberpunkBackdrop()` adds a grid of animated background terminals. Blog sidebar instances are excluded. Projects page no longer has a literary quote section.
+They differ in their controls and data source, which is easy to get wrong:
 
-### Blog Post Dark Theme
+| Page | Controls | Data |
+|---|---|---|
+| Blog | search box only, **no filter pills** | `fetch('/blog/_posts.json')` |
+| Tutorials | `.filter-pill` by difficulty | `fetch('/tutorials/_notebooks.json')` |
+| Projects | `.filter-pill` by ML/Tools/Viz | inline array in the page script |
 
-`blog/post.html` uses a dark editorial layout with comprehensive `body:has(.post-hero)` overrides in `blog.css`: dotted grid background, white headings, `#D1D5DB` body text, dark code blocks, dark blockquotes, and dark table styles. The hero has an L-connector (`.post-connector`) linking title to the author bio area. The sidebar (`.post-sidebar`) is `position: sticky` with `max-height` and `overflow-y: auto`.
+Each page's inline script defines its own `esc()` helper (a `document.createElement('span')`
++ `textContent` round-trip) and applies it to every interpolated string. Filtering resets
+the selection to the first visible card. Preview swaps fade via a `.preview-fading` class
+with a 200ms timeout, skipped on first render. At 768px the grid collapses to preview-on-top,
+sidebar-below-as-2-col.
 
-### About Page Career Arc
+### Home Page
 
-Two-column grid: left side has a Three.js DNA helix (`dna-helix.js`, lazy-loaded into `#dna-canvas`), right side has a large title, L-connector, and monospace prose paragraphs. The DNA canvas uses a transparent renderer so the page's dotted grid background shows through. Below is a scrolling tech stack marquee with centered "Tech Stack" title.
+Six stacked sections: split-name hero (`.hero-name-row` pairing `Shushank`/`Singh` with
+`ML Engineer`/`Creative Coder`, over the Wanderer collage — the home hero has **no**
+Three.js canvas, unlike the other heroes — with a scroll indicator) → static
+quote → Latest Articles → Tutorials → Recent Work → CTA. The three content grids use
+`.dark-card-grid.cols-featured` and their cards are **hand-authored HTML with hardcoded
+titles, gradients, and slugs** — they are not generated from `_posts.json` or
+`_notebooks.json`, so adding a post does not update the home page. Adjacent
+`.dark-section + .dark-section` collapses its top padding.
 
-### Footer
+### Blog Post Page
 
-3-column grid with vertical border separators. Column 1: brand + `//About` tagline. Column 2: `//Pages` and `//More` nav links. Column 3: `//Social` links. All monospace, `//` prefixed labels. Responsive: 2-col at 768px, single column at 480px. Footer HTML is duplicated across all 7 pages.
+`blog.css` drives the article page through `body:has(.post-hero)` overrides — surface-token
+headings and body text, dark code blocks (`--code-surface`), blockquotes, and tables. The
+hero has an L-shaped `.post-connector`
+joining the title to the author row. The sticky `.post-sidebar` holds the TOC, share icons
+(Twitter / LinkedIn / copy-link / email), and a conditionally shown Substack card. The
+subtitle is decoded through a temporary DOM element to resolve HTML entities from RSS.
 
-### Header
+### About Page
 
-Dark background (`#0A0A0A`) with a gradient rainbow bottom border (`var(--gradient-rainbow)` via `::after` pseudo-element). Nav links use uppercase mono font (`font-family: var(--font-mono)`, `text-transform: uppercase`, `letter-spacing: 0.1em`). Right side has a GitHub text link (`.header-link`). The header HTML is duplicated across all 7 pages — changes must be applied to every file.
+Hero → Career Arc (two-column: `#dna-canvas` helix left, title + L-connector + mono prose
+right) → tech stack marquee → Art Inspirations → Current Interests → Learning Philosophy.
 
-### Home Page Sections
+## Landing Hero Collage
 
-The home page (`index.html`) has 4 dark card sections stacked vertically, each using `.dark-section` + `.dark-card-grid`:
-1. **Hero** — centered layout: "yo!" greeting, massive name (`clamp(3rem, 8vw, 6rem)`), subtitle, CTA buttons over Three.js canvas
-2. **Latest Articles** — `cols-2`, 2 real blog post cards linking to actual Substack slugs
-3. **Tutorials** — `cols-2`, 2 tutorial cards linking to notebook viewer
-4. **Recent Work** — `cols-2`, 2 project cards
+`index.html` alone carries `.hero-wanderer`: six cut-out layers of Friedrich's
+*Wanderer above the Sea of Fog* (1818, public domain) stacked back-to-front, driven
+by `wanderer-parallax.js`, over a `.wanderer-scrim` that keeps light type legible on
+the near-white fog band, closed by a `.wanderer-tear` ragged edge that hands off to
+the light page below.
 
-Adjacent `.dark-section + .dark-section` collapses top padding via `padding-top: 0`.
-
-### Split Layout Pattern
-
-All three listing pages — blog (`blog/index.html`), tutorials (`tutorials/index.html`), and projects (`projects/index.html`) — share the same unified UI pattern:
-- **Centered hero** with Three.js canvas, section label/title/description, and centered filter pills
-- **Left sidebar** (320px) — clickable `.sidebar-card` items with gradient thumbnails, dynamically populated by JS
-- **Right preview panel** — `.blob-container` with parallax blobs (pink/yellow/green/purple order), showing selected item details + CTA
-- Inline `<script type="module">` fetches JSON data (blog/tutorials) or uses inline data (projects), renders sidebar, handles card clicks to update preview. All dynamic content is HTML-escaped via `esc()` helper. Async loaders have `.catch()` error boundaries with user-friendly messages.
-- Filter pills filter the sidebar list and auto-select the first visible card
-- Blog additionally has a search box below filter pills for text search
-- Responsive: at 768px collapses to single column (preview on top, sidebar below as 2-col grid)
+- Layers live in `public/hero/wanderer/` at **2560×1440**, matching the 16:9 source, so
+  the hero crops almost nothing. Reframing is `object-position` alone, never a regenerate.
+- Hero content is bottom-aligned and the scroll indicator hidden: the wanderer stands dead
+  centre of the painting, which is where a centred headline would otherwise sit on top of
+  him. The `.hero-wanderer` block must stay **after** the `.hero` rules in `home.css` —
+  same specificity, so source order decides whether those overrides apply at all.
+- `01-sky` is the whole painting (opaque) so parallax can never open a hole; only
+  the figure is inpainted out of it, softened to read as fog.
+- `tools/hero-layers/` regenerates the layers from the source via depth-map
+  slicing. The source painting is gitignored (`art-source/`); the layers are
+  committed, so a normal build never runs the pipeline.
 
 ## Security
 
-- **Content Security Policy**: All 7 HTML files include a `<meta http-equiv="Content-Security-Policy">` tag. Pages with inline scripts use `'unsafe-inline'` for `script-src`.
-- **DOMPurify**: All HTML content from external sources (Substack RSS, Jupyter notebook outputs) is sanitized at build time (`build-blog.js`, `build-notebooks.js`) and at render time (`notebook-renderer.js`).
-- **HTML escaping**: Inline scripts in blog/index, blog/post, tutorials/index, and projects/index use a DOM-based `esc()` helper for all dynamic text interpolation.
-- **Slug validation**: `blog/post.html` and `notebook-renderer.js` validate URL parameters against `/^[a-zA-Z0-9_-]+$/` before fetching data.
-- **Event delegation**: No inline `onclick` handlers. Code copy uses `data-action="copy-code"` with event delegation.
+- **CSP** is a per-page `<meta http-equiv>` tag. `index.html`, `about/index.html`, and
+  `tutorials/view.html` use `script-src 'self'`; the four pages carrying inline module
+  scripts relax it to `script-src 'self' 'unsafe-inline'`. Adding an inline script to a
+  strict page requires updating that page's CSP too.
+- **DOMPurify** sanitizes all external HTML: Substack RSS and notebook outputs at build
+  time (via jsdom in `build-blog.js` / `build-notebooks.js`), and notebook HTML again at
+  render time in `notebook-renderer.js`.
+- **Escaping is duplicated three ways** — `utils.js#escapeHtml` (unused),
+  `notebook-renderer.js#escapeHtml` (regex-based), and a per-page inline `esc()` (DOM-based).
+  Match whichever one the file already uses rather than introducing a fourth; consolidating
+  onto `utils.js` is the correct cleanup if you touch this area broadly.
+- **Slug validation** against `/^[a-zA-Z0-9_-]+$/` guards the two URL-parameter fetches
+  (`blog/post.html`, `notebook-renderer.js`) before they build a path.
+- **No inline `onclick`** anywhere; code copy runs through delegated listeners.
 
-## SEO & Structured Data
+## SEO
 
-- All 7 pages have `<meta name="description">`, `<meta name="author">`, Open Graph tags (`og:title`, `og:description`, `og:type`, `og:url`, `og:site_name`), Twitter card meta, and `theme-color`.
-- `blog/post.html` dynamically updates meta description and OG tags after loading post data, and injects `BlogPosting` JSON-LD structured data.
-- `index.html` has static `Person` JSON-LD structured data.
-- `public/robots.txt` and `public/sitemap.xml` (auto-generated) are included.
+All seven pages carry description/author/OG/Twitter/theme-color meta. `index.html` has
+static `Person` JSON-LD. `blog/post.html` rewrites its meta description and OG tags after
+the post loads and injects `BlogPosting` JSON-LD. `public/robots.txt` is committed;
+`public/sitemap.xml` is generated.
 
 ## Key Conventions
 
-- **Design tokens**: Always use CSS custom properties from `variables.css`. See `DESIGN_RULES.md` for the complete reference.
-- **Fonts**: Space Grotesk (body), Space Mono (mono/code/labels/nav). Loaded from Google Fonts (weights 400–700, no 300).
-- **Responsive breakpoints**: 1200px (tablet), 768px (mobile), 480px (small mobile). Mobile nav activates at 768px.
-- **Animations**: Use `data-animate` attributes, not inline JS. Scroll reveals fire once via IntersectionObserver. Easing: `cubic-bezier(0.16, 1, 0.3, 1)`. Stagger delays use 60ms intervals (not 100ms) to prevent late-appearing items.
-- **Overflow prevention**: Both `html` (in `reset.css`) and `body` (in `base.css`) have `overflow-x: hidden` to prevent horizontal scrollbar from `100vw` elements (which include scrollbar width). All preview panels and article bodies use `overflow-wrap: break-word`, `word-break: break-word`, and `min-width: 0` on grid children to prevent horizontal overflow on mobile.
-- **TOC sidebar**: Uses a minimal left-border style (`border-left: 2px solid`) with plain text links, no card box. Title is hidden. Active link is bold with heading color.
-- **Custom cursor**: SVG data-URI cursors in `components.css`. Disabled on touch devices.
-- **CSS section markers**: Each section in CSS files is delimited with `/* ========== SECTION NAME ========== */` comments.
-- **Dark sections**: Background `#0A0A0A`, card borders `#222`, text `#9CA3AF`/`#D1D5DB`.
-- **Header changes**: The header is duplicated in all 7 HTML files. Any navbar change must be applied to every page.
-- **Accessibility**: `:focus-visible` outlines on interactive elements in `components.css`. `aria-hidden="true"` on decorative blobs. `aria-label` on search inputs. Escape key closes mobile nav.
-- **Error handling**: Global `window.error` and `unhandledrejection` handlers in `main.js`. All async data loaders have `.catch()` error boundaries. WebGL and IntersectionObserver have feature-detection fallbacks.
-- **Dependencies**: `dompurify` (production), `jsdom` (dev, for Node.js DOMPurify), `eslint`, `prettier` (dev). Three.js and Lucide are dev dependencies bundled by Vite.
-
-## Tooling
-
-- **ESLint**: Flat config in `eslint.config.js` (ESLint 9+). Run via `npm run lint`.
-- **Prettier**: Config in `.prettierrc`. Run via `npm run format`.
-- **Browserslist**: `.browserslistrc` — `> 1%, last 2 versions, not dead, not ie 11`.
-- **Dependabot**: `.github/dependabot.yml` — weekly npm dependency updates.
-- **CI/CD**: `.github/workflows/deploy.yml` — audit, lint, build, verify dist output, then deploy to GitHub Pages.
+- **Tokens only, including surfaces.** Pull colors, spacing, type, radii, shadows, and
+  transitions from `variables.css`; `DESIGN_RULES.md` documents each one. The site runs a
+  **light theme** driven entirely by the surface palette in `variables.css`
+  (`--surface`, `--surface-raised`, `--surface-border`, `--surface-inverse`,
+  `--text-on-surface{,-secondary,-muted,-faint,-inverse}`, `--surface-ink-rgb`). These
+  replaced ~190 hardcoded hexes, so **never hardcode a surface or text color** — the theme
+  flips from that one block.
+- **Code surfaces stay dark** on the light page and have their own tokens
+  (`--code-surface`, `--code-surface-header`, `--code-surface-border`, `--code-surface-output`,
+  `--code-surface-error`, `--code-ink`, `--code-ink-muted`, `--code-ink-error`). Anything
+  drawn *inside* a code block or notebook cell must use these, not `--text-on-*` — that
+  mistake produces dark-on-dark text. The One Dark syntax palette is tuned for them.
+- **Fonts**: Space Grotesk (body), Space Mono (code, labels, nav). Weights 400–700 only.
+- **Breakpoints**: 1200 / 768 / 480px. Mobile nav activates at 768px.
+- **Animations**: declare intent with `data-animate="fade-up|fade-in|slide-left|slide-right|scale-in|text-reveal"`,
+  never inline JS. Reveals fire once. Easing is `cubic-bezier(0.16, 1, 0.3, 1)` throughout.
+  A `[data-stagger]` parent reveals all children in one shot from JS; the visual stagger
+  comes from CSS `nth-child` rules that **only cover children 1–6** (0/60/120/180/240/300ms) —
+  a seventh child animates with no delay. Manual `data-delay` only has rules for
+  100/200/300/400/500/600; any other value (e.g. `data-delay="50"`) is a silent no-op.
+  `initScrollAnimations()` adds `.animations-ready` to `<html>` to unblock the pre-hydration
+  hidden state, so elements stay visible if JS fails.
+- **Overflow prevention**: `overflow-x: hidden` on both `html` and `body` (100vw elements
+  include scrollbar width). Preview panels and article bodies need `overflow-wrap: break-word`,
+  `word-break: break-word`, and `min-width: 0` on grid children.
+- **CSS section markers**: `/* ========== SECTION NAME ========== */`.
+- **Accessibility**: `:focus-visible` outlines in `components.css`, `aria-hidden="true"` on
+  decorative blobs and SVGs, `aria-label` on icon-only links and search inputs, Escape
+  closes the mobile nav.
+- **Error handling**: global `error`/`unhandledrejection` handlers in `main.js`; every async
+  loader has a `.catch()` that falls back to the page's empty state; WebGL, IntersectionObserver,
+  and the Clipboard API are all feature-detected with fallbacks.

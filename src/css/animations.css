@@ -123,7 +123,7 @@ html:not(.animations-ready) [data-animate] {
 
 .header.header-scrolled {
   box-shadow: 0 1px 20px rgba(0, 0, 0, 0.4);
-  border-bottom-color: rgba(255, 255, 255, 0.04);
+  border-bottom-color: rgba(var(--surface-ink-rgb), 0.04);
 }
 
 /* ========== HERO ENTRANCE ANIMATIONS ========== */
