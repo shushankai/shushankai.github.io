@@ -212,13 +212,8 @@
   position: relative;
   isolation: isolate;
   padding-top: 0;
-  /* The wanderer stands dead centre of the painting, which is exactly where a
-     centred headline lands. Drop the content to the lower third so the figure
-     owns the frame and the type sits beneath him rather than across him. */
-  align-items: flex-end;
-  /* Only the tear to clear now, so the content sits lower and more of the
-     summit rock stays in view beneath it. */
-  padding-bottom: clamp(5rem, 9vh, 7.5rem);
+  /* Every child is absolutely positioned now — the title lives in the stage. */
+  --hero-type: clamp(2.6rem, 8.2vw, 8rem);
   background: #B9BDC4; /* the painting's sky tone, so nothing flashes white */
 }
 
@@ -252,16 +247,16 @@
 .wanderer-scrim {
   position: absolute;
   inset: 0;
-  z-index: 1;
   pointer-events: none;
   background:
     linear-gradient(
       to bottom,
-      rgba(12, 16, 24, 0.30) 0%,
-      transparent 26%,
-      transparent 46%,
-      rgba(12, 16, 24, 0.58) 88%
-    );
+      transparent 28%,
+      rgba(12, 16, 24, 0.44) 46%,
+      rgba(12, 16, 24, 0.44) 58%,
+      transparent 76%
+    ),
+    linear-gradient(to bottom, rgba(12, 16, 24, 0.22) 0%, transparent 18%);
 }
 
 /* Torn lower edge, handing the painting off to the light page below. The
@@ -286,25 +281,144 @@
   fill: var(--surface);
 }
 
-/* Content and chrome sit above the collage and read light against it. */
-.hero-wanderer .container {
-  position: relative;
-  z-index: 3;
+/* The title is a layer: absolutely placed in the stack so DOM order decides
+   what occludes it, and transformed by the same parallax pass as the images. */
+.wanderer-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  /* The stage kills pointer events for the images; the heading still wants to
+     be selectable. */
+  pointer-events: auto;
 }
 
-/* Content now occupies the lower third, where the indicator used to sit. */
+/* Split the name around the figure: he stands in the gap rather than across a
+   letter. He is ~9% of the frame wide, and because the title sits at depth 0.52
+   against his 0.55 the two drift together, so the gap only has to clear his
+   static width. The mobile override below keeps the stacked column intact — a
+   class beats the responsive rule on specificity, media query or not. */
+.hero-wanderer .hero-name-row {
+  gap: clamp(3.5rem, 11.5vw, 17rem);
+}
+
+/* Equal halves, each hugging the centre. Shrink-wrapped groups put the gap
+   off-centre by half the difference in word width — "Shushank" is wider than
+   "Singh", which pushed the gap 113px right of the figure. Halving the row makes
+   the gap land dead centre whatever the words are. */
+.hero-wanderer .hero-name-group {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.hero-wanderer .hero-name-group:first-child {
+  align-items: flex-end;
+}
+
+.hero-wanderer .hero-name-group:last-child {
+  align-items: flex-start;
+}
+
+@media (max-width: 768px) {
+  .hero-wanderer .hero-name-row {
+    gap: var(--space-3);
+  }
+
+  .hero-wanderer .hero-name-group {
+    flex: 0 1 auto;
+  }
+}
+
+/* One typeface per letter, sweeping through type history left to right, cut and
+   pasted at irregular sizes and angles — a scrapyard of faces.
+
+   Size composes two factors so they stay independent: --era-norm optically
+   evens out the faces (a pixel font and a Victorian slab are wildly different
+   at the same em), while --era-jitter is the ransom-note variation by position.
+   Multiplying them in one calc() avoids the later font-size silently winning. */
+.hero-wanderer .hero-name {
+  /* Flex, so the newlines between letter spans stop rendering as word-spaces.
+     letter-spacing is useless here — each span holds a single character — so
+     tightening has to come from the margin below. */
+  display: flex;
+  align-items: baseline;
+}
+
+.hero-wanderer .era + .era {
+  margin-left: -0.02em;
+}
+
+/* Pixel faces carry almost no sidebearing, so the global bite collides them
+   with whatever sits alongside. Hand it back on both sides. */
+.hero-wanderer .era-vt323,
+.hero-wanderer .era-vt323 + .era {
+  margin-left: 0.04em;
+}
+
+.hero-wanderer .era {
+  --era-norm: 1;
+  --era-jitter: 1;
+  --era-shift: 0em;
+  --era-tilt: 0deg;
+  display: inline-block;
+  font-weight: 700;
+  font-size: calc(var(--hero-type) * var(--era-norm) * var(--era-jitter));
+  transform: translateY(var(--era-shift)) rotate(var(--era-tilt));
+}
+
+/* Optical normalisation per face. */
+/* Blackletter opens the sweep: the oldest hand in the set. Grenze Gotisch
+   rather than a true Fraktur — Fraktur capitals make S and G nearly the same
+   glyph, and the name has to read. It also has real weights, so it can be bold
+   instead of pinned. */
+.hero-wanderer .era-blackletter {
+  font-family: 'Grenze Gotisch', 'UnifrakturMaguntia', serif;
+  --era-norm: 1.06;
+}
+
+/* Single-weight faces: pinned to 400 so the browser does not synthesise bold. */
+.hero-wanderer .era-bevan,
+.hero-wanderer .era-archivo,
+.hero-wanderer .era-vt323 {
+  font-weight: 400;
+}
+
+.hero-wanderer .era-garamond { font-family: 'EB Garamond', Georgia, serif; --era-norm: 1.06; }
+.hero-wanderer .era-playfair { font-family: 'Playfair Display', Georgia, serif; }
+.hero-wanderer .era-bodoni   { font-family: 'Bodoni Moda', Didot, serif; }
+.hero-wanderer .era-bevan    { font-family: Bevan, Rockwell, serif; --era-norm: 0.80; }
+.hero-wanderer .era-archivo  { font-family: 'Archivo Black', Impact, sans-serif; --era-norm: 0.86; }
+.hero-wanderer .era-vt323    { font-family: VT323, 'Courier New', monospace; --era-norm: 1.30; }
+.hero-wanderer .era-grotesk  { font-family: var(--font-body); --era-norm: 0.95; font-weight: 700; }
+
+/* Jitter on a 7-cycle, so 8- and 9-letter words never repeat the same rhythm
+   and it reads hand-assembled rather than programmatic. Held to ±10%: a wider
+   swing put the small pixel glyphs inside their slab neighbours, which reads as
+   overlap damage rather than tight setting. The mixed faces carry the interest;
+   the sizes only need to stop the line feeling machine-set. */
+.hero-wanderer .era:nth-child(7n + 1) { --era-jitter: 1.00; --era-shift: 0.00em; --era-tilt: -1.2deg; }
+.hero-wanderer .era:nth-child(7n + 2) { --era-jitter: 0.91; --era-shift: -0.05em; --era-tilt: 1.5deg; }
+.hero-wanderer .era:nth-child(7n + 3) { --era-jitter: 1.10; --era-shift: 0.04em; --era-tilt: -0.5deg; }
+.hero-wanderer .era:nth-child(7n + 4) { --era-jitter: 0.95; --era-shift: -0.03em; --era-tilt: 1.2deg; }
+.hero-wanderer .era:nth-child(7n + 5) { --era-jitter: 1.07; --era-shift: 0.06em; --era-tilt: -1.5deg; }
+.hero-wanderer .era:nth-child(7n + 6) { --era-jitter: 0.90; --era-shift: -0.06em; --era-tilt: 0.6deg; }
+.hero-wanderer .era:nth-child(7n + 7) { --era-jitter: 0.99; --era-shift: 0.02em; --era-tilt: 1deg; }
+
+/* Chrome above the collage reads light against it. */
+
 .hero-wanderer .hero-scroll-indicator {
-  display: none;
+  z-index: 5;
 }
 
 .hero-wanderer .hero-name {
   color: var(--text-on-surface-inverse);
   -webkit-text-stroke: 0;
-  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  font-size: var(--hero-type);
   text-shadow: 0 2px 40px rgba(0, 0, 0, 0.55);
 }
 
-.hero-wanderer .hero-role,
 .hero-wanderer .hero-scroll-indicator {
   color: #E8E4D9;
   text-shadow: 0 1px 18px rgba(0, 0, 0, 0.5);

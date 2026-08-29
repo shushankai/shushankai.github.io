@@ -4,15 +4,16 @@
  * inputs — pointer position and scroll progress through the hero. Each layer
  * declares its own depth in markup (`data-depth`) and how far it drifts as the
  * hero scrolls away (`data-rise`), so re-ordering or adding a layer is an HTML
- * change with no JS edit.
+ * change with no JS edit. The hero's own title is one of those layers, which
+ * is why the near rocks and the figure render in front of it.
  *
  * Pointer offset is lerped rather than applied directly, matching the viscous
  * feel of `three-setup.js`. Distant layers lag the page on scroll and near
  * layers lead it, which is what separates the planes as you move down.
  *
- * The layers are decorative: the stage is `aria-hidden` and the hero's real
- * heading sits above it in the DOM, so nothing here is load-bearing for
- * content or a11y. Without JS the collage renders as a static composition.
+ * The image layers are decorative (`alt=""`), but the stage itself is not
+ * `aria-hidden`, because the real <h1> lives inside it. Without JS the collage
+ * renders as a static composition with the title in place.
  * @module wanderer-parallax
  */
 
@@ -29,6 +30,8 @@ const SETTLE_EPSILON = 0.02;
  * Headroom so parallax translation never exposes a layer edge. Applied here
  * rather than as a CSS `scale`, because a standalone `scale` property plus a
  * JS-written `transform` is two competing sources of truth for the same box.
+ * Elements that are not full-bleed images opt out with `data-overscale="1"` —
+ * inflating type by 16% is not headroom, it is a size change.
  */
 const OVERSCALE = 1.16;
 
@@ -41,6 +44,7 @@ function readLayers(stage) {
     el,
     depth: parseFloat(el.dataset.depth) || 0,
     rise: parseFloat(el.dataset.rise) || 0,
+    scale: parseFloat(el.dataset.overscale) || OVERSCALE,
   }));
 }
 
@@ -65,11 +69,11 @@ export function initWandererParallax() {
   function paint() {
     const px = current.x * POINTER_RANGE;
     const py = current.y * POINTER_RANGE;
-    for (const { el, depth, rise } of layers) {
+    for (const { el, depth, rise, scale } of layers) {
       const x = px * depth;
       const y = py * depth + scrollProgress * rise * heroHeight;
       el.style.transform =
-        `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${OVERSCALE})`;
+        `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale})`;
     }
   }
 
@@ -149,8 +153,8 @@ export function initWandererParallax() {
     if (!event.matches) return;
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
-    // Back to the authored position, headroom kept.
-    for (const { el } of layers) el.style.transform = `scale(${OVERSCALE})`;
+    // Back to the authored position, each element's own headroom kept.
+    for (const { el, scale } of layers) el.style.transform = `scale(${scale})`;
   });
 
   stage.classList.add('is-live');
