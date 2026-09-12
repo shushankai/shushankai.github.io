@@ -17,70 +17,79 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@thisisshushank">
   <meta name="theme-color" content="#FFFFFF">
+  <script src="/theme-init.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/css/variables.css">
   <link rel="stylesheet" href="/src/css/reset.css">
   <link rel="stylesheet" href="/src/css/base.css">
   <link rel="stylesheet" href="/src/css/components.css">
   <link rel="stylesheet" href="/src/css/animations.css">
-  <link rel="stylesheet" href="/src/css/blog.css">
+  <link rel="stylesheet" href="/src/css/editorial.css">
 </head>
 <body>
-  <!-- Header -->
-
-  <!-- Blog Hero -->
-  <section class="blog-hero" style="position: relative;">
-    <div class="three-canvas-container" data-particles="40"></div>
-    <div class="container" style="position: relative; z-index: 1;">
-      <div class="page-hero-block-group" data-animate="fade-up">
-        <h1 class="page-hero-title"><span class="hero-line-1">Notes & Findings</span></h1>
-        <p class="page-hero-label">Blog</p>
-      </div>
-      <div class="hero-bio-area" data-animate="fade-up" data-delay="100">
-        <div class="hero-connector blog-connector" aria-hidden="true"></div>
-        <p class="section-description">Thoughts on AI research, technical deep dives, and insights from my journey in the world of technology.</p>
-      </div>
-      <div class="search-row" data-animate="fade-up" data-delay="200">
-        <div class="search-box">
-          <i data-lucide="search"></i>
-          <input type="text" placeholder="Search articles..." id="blog-search" aria-label="Search articles">
+  <!--
+    DIRECTION CONTRACT — blog listing (Read)
+    THESIS: A dated ledger of write-ups, newest first, scannable by date and title alone.
+    Refuses the hero-canvas + sidebar/preview split the site used before.
+    OWN-WORLD: blog.cloudflare.com canon, user-pinned. Inter Tight display, Inter body,
+    JetBrains Mono uppercase dates. White frame with dashed hairline rules over a dotted
+    grid; pills; sushi.lab blue accent only.
+    STORY: Read the masthead, filter by tag or search, pick a post by date and title.
+    FIRST VIEWPORT: masthead + one-line description; search and tag pills; the newest post
+    full width as the lead; the two-column grid begins beneath.
+    FORM: canon (standing exit), user-pinned; no seed rolled.
+    FINISH: unreviewed and undocumented is unfinished; this build ends with the finish
+    review, the verdict, and DESIGN.md
+  -->
+  <div class="editorial">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="/" class="site-header-brand">sushi<span class="logo-dot">.</span>lab</a>
+        <div class="site-header-right">
+          <nav class="site-header-nav" aria-label="Primary">
+            <a href="/blog/" aria-current="page">Blog</a>
+            <a href="/tutorials/">Tutorials</a>
+            <a href="/projects/">Projects</a>
+            <a href="/about/">About</a>
+          </nav>
+          <button type="button" class="site-header-theme" data-theme-toggle aria-label="Switch to dark theme">
+            <i data-lucide="moon"></i><i data-lucide="sun"></i>
+          </button>
         </div>
       </div>
-    </div>
-  </section>
+    </header>
 
-  <!-- Blog Split Layout -->
-  <section class="blog-split container">
-    <!-- Left Sidebar -->
-    <div class="blog-sidebar" id="blog-sidebar" data-animate="slide-right" data-stagger>
-      <!-- Populated by JS -->
-    </div>
+    <div class="editorial-frame">
+      <header class="feed-masthead editorial-rule">
+        <h1>sushi.lab Blog</h1>
+        <p>Technical deep dives, lessons from production, and notes from my journey in AI and machine learning.</p>
+      </header>
 
-    <!-- Right Preview Panel -->
-    <div class="blog-preview blob-container" id="blog-preview" data-animate="slide-left">
-      <div class="blob blob-pink" data-parallax="-0.04" aria-hidden="true"></div>
-      <div class="blob blob-yellow" data-parallax="0.06" aria-hidden="true"></div>
-      <div class="blob blob-green" data-parallax="-0.05" aria-hidden="true"></div>
-      <div class="blob blob-purple" data-parallax="0.03" aria-hidden="true"></div>
-      <div class="blog-preview-content" id="blog-preview-content">
-        <!-- Populated by JS -->
+      <div class="feed-controls editorial-rule" id="feed-controls">
+        <label class="feed-search">
+          <i data-lucide="search"></i>
+          <input type="search" id="blog-search" placeholder="Search posts" aria-label="Search posts" autocomplete="off">
+        </label>
+        <div class="feed-tags" id="feed-tags" role="group" aria-label="Filter by tag"></div>
       </div>
-    </div>
-  </section>
 
-  <!-- Empty State -->
-  <section class="container" id="blog-empty" style="display: none; text-align: center; padding: var(--space-16) 0;">
-    <div style="max-width: 500px; margin: 0 auto;">
-      <i data-lucide="pen-line" style="width: 48px; height: 48px; color: var(--color-text-muted); margin-bottom: var(--space-6);"></i>
-      <h2 style="margin-bottom: var(--space-4); color: var(--color-text-heading);">Coming Soon</h2>
-      <p style="color: var(--color-text-secondary); line-height: 1.7; margin-bottom: var(--space-6);">Blog posts from Substack will appear here once published. Subscribe on Substack to get notified.</p>
-      <a href="https://shushankrecentendeavors.substack.com" target="_blank" rel="noopener" class="btn btn-primary">
-        <i data-lucide="external-link"></i> Visit Substack
-      </a>
+      <div id="feed">
+        <div id="feed-lead"></div>
+        <div id="feed-grid"></div>
+        <div class="feed-more" id="feed-more" hidden>
+          <button type="button" class="editorial-pill" id="feed-more-btn">Load more</button>
+        </div>
+      </div>
+
+      <section class="feed-empty" id="blog-empty" hidden>
+        <h2 id="blog-empty-title">Nothing here yet</h2>
+        <p id="blog-empty-text">The first write-up is on its way. Until then, the tutorials are open.</p>
+      </section>
+
     </div>
-  </section>
+  </div>
 
   <!-- Footer -->
   <footer class="footer">
@@ -138,138 +147,19 @@
 
   <script type="module" src="/src/js/main.js"></script>
   <script type="module">
-    const GRADIENT_COLORS = [
-      'linear-gradient(135deg, #FF6B6B, #FFE66D)',
-      'linear-gradient(135deg, #4ECDC4, #44E5B5)',
-      'linear-gradient(135deg, #7C3AED, #A78BFA)',
-      'linear-gradient(135deg, #F59E0B, #FBBF24)',
-      'linear-gradient(135deg, #EC4899, #F472B6)',
-      'linear-gradient(135deg, #3B82F6, #60A5FA)',
-      'linear-gradient(135deg, #059669, #4ECDC4)',
-    ];
+    import { initFeed, postCard } from '/src/js/feed.js';
 
-    const TAG_CLASSES = ['tag-accent', 'tag-purple', 'tag-green', 'tag-yellow', 'tag-default'];
-
-    /** Escape HTML entities to prevent XSS in dynamic content */
-    function esc(str) {
-      const el = document.createElement('span');
-      el.textContent = str;
-      return el.innerHTML;
-    }
-
-    async function loadBlog() {
-      const sidebar = document.getElementById('blog-sidebar');
-      const previewContent = document.getElementById('blog-preview-content');
-      const blogSplit = document.querySelector('.blog-split');
-      const emptyState = document.getElementById('blog-empty');
-      let posts;
-      try {
-        const res = await fetch('/blog/_posts.json');
-        posts = await res.json();
-      } catch {
-        posts = [];
-      }
-
-      if (!posts.length) {
-        blogSplit.style.display = 'none';
-        emptyState.style.display = 'block';
-        if (window.__lucideInit) window.__lucideInit();
-        return;
-      }
-
-      let searchQuery = '';
-      let selectedIndex = 0;
-
-      function getFilteredPosts() {
-        return posts.filter(p => {
-          const matchesSearch = !searchQuery ||
-            p.title.toLowerCase().includes(searchQuery) ||
-            (p.description || '').toLowerCase().includes(searchQuery);
-          return matchesSearch;
-        });
-      }
-
-      let isFirstPreviewRender = true;
-      function updatePreview(post) {
-        const renderContent = () => {
-          const dateStr = post.date ? new Date(post.date + 'T00:00:00').toLocaleDateString('en-US', {
-            month: 'long', day: 'numeric', year: 'numeric'
-          }) : '';
-          const tags = (post.tags || []).map((t, i) =>
-            `<span class="tag ${TAG_CLASSES[i % TAG_CLASSES.length]}">${esc(t)}</span>`
-          ).join(' ');
-
-          previewContent.innerHTML = `
-            <p class="blog-preview-label">Featured Article</p>
-            <h2 class="blog-preview-title">${esc(post.title)}</h2>
-            <p class="blog-preview-desc">${esc(post.description || '')}</p>
-            <div class="blog-preview-meta">
-              ${post.readTime ? `<span><i data-lucide="clock"></i> ${esc(post.readTime)}</span>` : ''}
-              ${dateStr ? `<span><i data-lucide="calendar"></i> ${esc(dateStr)}</span>` : ''}
-              ${tags ? `<span>${tags}</span>` : ''}
-            </div>
-            <a href="/blog/post.html?slug=${encodeURIComponent(post.slug)}" class="btn btn-primary" style="margin-top: var(--space-4);">
-              Read Article <i data-lucide="arrow-right"></i>
-            </a>
-          `;
-          if (window.__lucideInit) window.__lucideInit();
-          previewContent.classList.remove('preview-fading');
-        };
-
-        if (isFirstPreviewRender) {
-          isFirstPreviewRender = false;
-          renderContent();
-          return;
-        }
-        previewContent.classList.add('preview-fading');
-        setTimeout(renderContent, 200);
-      }
-
-      function renderSidebar() {
-        const filtered = getFilteredPosts();
-        if (!filtered.length) {
-          sidebar.innerHTML = '<p style="color: var(--color-text-muted); padding: var(--space-4);">No posts match your search.</p>';
-          previewContent.innerHTML = '';
-          return;
-        }
-
-        selectedIndex = 0;
-        sidebar.innerHTML = filtered.map((post, i) => `
-          <div class="sidebar-card${i === 0 ? ' active' : ''}" data-index="${i}">
-            <div class="sidebar-card-thumb" style="background: ${post.coverImage ? `url(${encodeURI(post.coverImage)}) center/cover` : GRADIENT_COLORS[i % GRADIENT_COLORS.length]};"></div>
-            <div class="sidebar-card-content">
-              <h3 class="sidebar-card-title">${esc(post.title)}</h3>
-              <p class="sidebar-card-desc">${esc(post.description || '')}</p>
-            </div>
-          </div>
-        `).join('');
-
-        // Card click handlers
-        sidebar.querySelectorAll('.sidebar-card').forEach((card, i) => {
-          card.addEventListener('click', () => {
-            sidebar.querySelectorAll('.sidebar-card').forEach(c => c.classList.remove('active'));
-            card.classList.add('active');
-            selectedIndex = i;
-            updatePreview(filtered[i]);
-          });
-        });
-
-        updatePreview(filtered[0]);
-      }
-
-      // Search input
-      document.getElementById('blog-search').addEventListener('input', (e) => {
-        searchQuery = e.target.value.toLowerCase().trim();
-        renderSidebar();
-      });
-
-      renderSidebar();
-    }
-
-    loadBlog().catch(err => {
+    initFeed({
+      source: '/blog/_posts.json',
+      card: postCard,
+      filter: { field: 'tags', param: 'tag' },
+      searchFields: ['title', 'description', 'tags'],
+    }).catch(err => {
       console.error('[sushi.lab] Failed to load blog:', err);
-      const content = document.getElementById('blog-preview-content');
-      if (content) content.innerHTML = '<p style="color: var(--color-text-muted);">Failed to load blog posts. Please try refreshing the page.</p>';
+      document.getElementById('feed').hidden = true;
+      document.getElementById('blog-empty-title').textContent = 'Could not load posts';
+      document.getElementById('blog-empty-text').textContent = 'Something went wrong fetching the post list. Refresh to try again.';
+      document.getElementById('blog-empty').hidden = false;
     });
   </script>
 </body>

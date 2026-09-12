@@ -1,7 +1,7 @@
 /**
  * @file Main entry point — orchestrates all site modules.
- * @description Initializes Lucide icons, mobile nav, scroll effects, quote rotation,
- * Three.js gradient (lazy-loaded), and code copy handlers. Registers global error
+ * @description Initializes Lucide icons, the site header and theme, scroll effects,
+ * the about-page helix (lazy-loaded), and code copy handlers. Registers global error
  * handlers for graceful degradation.
  * @module main
  */
@@ -11,10 +11,10 @@ import { initFooterWatermark } from './footer-watermark.js';
 import { initWandererParallax } from './wanderer-parallax.js';
 import {
   initScrollAnimations,
-  initParallaxBlobs,
   initReadingProgress,
   initTocHighlight,
   initSmoothScroll,
+  initHeaderScroll,
 } from './scroll-effects.js';
 
 // ========== GLOBAL ERROR HANDLERS ==========
@@ -71,37 +71,56 @@ function initLucideIcons() {
 // Expose for dynamic re-init (tutorials, blog post pages, etc.)
 window.__lucideInit = initLucideIcons;
 
+// ========== THEME TOGGLE ==========
+
+/**
+ * Wire the header's theme button. public/theme-init.js already set
+ * `<html data-theme>` before paint; this persists the reader's choice and
+ * follows the system scheme only while no choice is stored.
+ * @returns {void}
+ */
+function initThemeToggle() {
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('[data-theme-toggle]');
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const apply = (theme) => {
+    root.dataset.theme = theme;
+    if (themeColor) themeColor.content = theme === 'dark' ? '#111111' : '#FFFFFF';
+    buttons.forEach(b => b.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'));
+  };
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { window.localStorage.setItem('sushi-theme', next); } catch { /* private mode */ }
+    });
+  });
+
+  scheme.addEventListener('change', (e) => {
+    let stored = null;
+    try { stored = window.localStorage.getItem('sushi-theme'); } catch { /* private mode */ }
+    if (!stored) apply(e.matches ? 'dark' : 'light');
+  });
+}
+
 // ========== INITIALIZATION ==========
 
 document.addEventListener('DOMContentLoaded', () => {
   initLucideIcons();
+  initThemeToggle();
+  initHeaderScroll();
   initScrollAnimations();
-  initParallaxBlobs();
   initReadingProgress();
-  initSidebarCards();
   initSmoothScroll();
   initTocHighlight();
-  initBlobFloating();
   initFooterWatermark();
   initWandererParallax();
-  // Lazy-load Three.js only when a canvas container exists on the page
-  const heroCanvas = document.querySelector('.three-canvas-container');
-  if (heroCanvas) {
-    import('./three-setup.js')
-      .then(({ initThreeScene }) => {
-        const result = initThreeScene(heroCanvas, { count: heroCanvas.dataset.particles || 60 });
-        if (!result) {
-          // WebGL unavailable — CSS gradient fallback is already visible behind canvas
-          heroCanvas.style.display = 'none';
-        }
-      })
-      .catch(() => {
-        // Three.js failed to load — degrade gracefully
-        heroCanvas.style.display = 'none';
-      });
-  }
 
-  // Lazy-load DNA helix when its container exists on the page
+  // Lazy-load the Three.js helix only where its container exists (about page)
   const dnaCanvas = document.getElementById('dna-canvas');
   if (dnaCanvas) {
     import('./dna-helix.js')
@@ -117,40 +136,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
-// ========== BLOB FLOATING ANIMATION ==========
-
-/**
- * Add floating animation class to all blobs.
- * @returns {void}
- */
-function initBlobFloating() {
-  const blobs = document.querySelectorAll('.blob');
-  blobs.forEach(blob => {
-    blob.classList.add('blob-animated');
-  });
-}
-
-// ========== SIDEBAR CARD SELECTION ==========
-
-/**
- * Initialize click-to-select behavior on sidebar cards (blog/projects).
- * @returns {void}
- */
-function initSidebarCards() {
-  const sidebars = document.querySelectorAll('.blog-sidebar, .projects-sidebar');
-
-  sidebars.forEach(sidebar => {
-    const cards = sidebar.querySelectorAll('.sidebar-card');
-    cards.forEach(card => {
-      card.addEventListener('click', () => {
-        cards.forEach(c => c.classList.remove('active', 'active-teal'));
-        const activeClass = sidebar.classList.contains('projects-sidebar') ? 'active-teal' : 'active';
-        card.classList.add(activeClass);
-      });
-    });
-  });
-}
-
 // ========== CODE COPY BUTTON (global event delegation) ==========
 
 document.addEventListener('click', (e) => {
@@ -163,7 +148,8 @@ document.addEventListener('click', (e) => {
 
   const onSuccess = () => {
     const original = copyBtn.innerHTML;
-    copyBtn.textContent = 'Copied!';
+    // Icon-only buttons (blog code blocks) declare their own "copied" glyph.
+    copyBtn.innerHTML = copyBtn.dataset.copiedHtml || 'Copied!';
     copyBtn.classList.add('copied');
     setTimeout(() => {
       copyBtn.innerHTML = original;

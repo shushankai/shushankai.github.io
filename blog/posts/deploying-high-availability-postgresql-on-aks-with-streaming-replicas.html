@@ -1,0 +1,779 @@
+---
+title: Deploying High-Availability PostgreSQL on AKS with Streaming Replicas
+description: A production-ready guide to running PostgreSQL on Azure Kubernetes Service using CloudNativePG — from zero to failover-tested cluster.
+date: 2026-01-31
+tags: DevOps, Kubernetes, PostgreSQL
+---
+<p>PostgreSQL now powers 36% of all database workloads running on Kubernetes — up 6 points since 2022. Running it on AKS with proper high availability isn’t just possible anymore; with the right operator, it’s actually <em>pleasant</em>. This guide walks through every step: provisioning the AKS infrastructure, deploying the CloudNativePG operator, configuring a primary with two streaming replicas across availability zones, setting up automated backups to Azure Blob Storage, and testing failover.</p>
+<p>No hand-waving. Every YAML shown. Every <code>az</code> and <code>kubectl</code> command included.</p>
+<hr>
+<h2>Table of Contents</h2>
+<ol>
+<li>
+<p><a href="#1-architecture-overview">Architecture Overview</a></p></li>
+<li>
+<p><a href="#2-why-cloudnativepg">Why CloudNativePG (and Not Patroni/Crunchy)</a></p></li>
+<li>
+<p><a href="#3-prerequisites">Prerequisites</a></p></li>
+<li>
+<p><a href="#4-step-1--provision-aks-infrastructure">Step 1 — Provision AKS Infrastructure</a></p></li>
+<li>
+<p><a href="#5-step-2--install-the-cloudnativepg-operator">Step 2 — Install the CloudNativePG Operator</a></p></li>
+<li>
+<p><a href="#6-step-3--configure-storage">Step 3 — Configure Storage</a></p></li>
+<li>
+<p><a href="#7-step-4--create-secrets">Step 4 — Create Secrets</a></p></li>
+<li>
+<p><a href="#8-step-5--deploy-the-postgresql-cluster">Step 5 — Deploy the PostgreSQL Cluster (1 Primary + 2 Replicas)</a></p></li>
+<li>
+<p><a href="#9-step-6--configure-backups">Step 6 — Configure Backups to Azure Blob Storage</a></p></li>
+<li>
+<p><a href="#10-step-7--monitoring">Step 7 — Set Up Monitoring (Prometheus + Grafana)</a></p></li>
+<li>
+<p><a href="#11-step-8--test-failover">Step 8 — Test Failover</a></p></li>
+<li>
+<p><a href="#12-how-streaming-replication-works">How Streaming Replication Actually Works</a></p></li>
+<li>
+<p><a href="#13-sync-vs-async">Synchronous vs Asynchronous Replication</a></p></li>
+<li>
+<p><a href="#14-production-hardening">Production Hardening Checklist</a></p></li>
+<li>
+<p><a href="#15-operator-comparison">Operator Comparison: CNPG vs Crunchy PGO vs Zalando</a></p></li>
+<li>
+<p><a href="#16-common-pitfalls">Common Pitfalls</a></p></li>
+<li>
+<p><a href="#17-conclusion">Conclusion</a></p></li></ol>
+
+<hr>
+<h2>1. Architecture Overview</h2>
+<p>Here’s what we’re building — a PostgreSQL cluster with one primary and two read replicas, each in a different Azure Availability Zone, managed by the CloudNativePG operator, with continuous backups to Azure Blob Storage:</p>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="pg-cluster-title pg-cluster-desc" class="diagram-svg"><title id="pg-cluster-title">PostgreSQL on AKS: one primary, two streaming replicas, three zones</title><desc id="pg-cluster-desc">Inside an AKS cluster spanning three availability zones, the CloudNativePG operator manages a primary in zone 1 and two read replicas in zones 2 and 3; WAL streams from the primary to both replicas, all instances persist to Azure Premium SSD v2, and WAL is archived with backups to Azure Blob Storage.</desc><defs><marker id="pg-cluster-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#707070"/></marker><marker id="pg-cluster-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4263EB"/></marker><marker id="pg-cluster-arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#111111"/></marker><marker id="pg-cluster-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#707070" stroke-width="1.2"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/><rect x="48" y="56" width="864" height="368" rx="8" fill="rgba(17,17,17,0.02)" stroke="rgba(17,17,17,0.10)" stroke-width="0.8"/><rect x="60" y="60" width="160" height="12" rx="2" fill="#FFFFFF"/><text x="140" y="69" fill="rgba(17,17,17,0.45)" font-size="7" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.14em">AKS CLUSTER · 3 AVAILABILITY ZONES</text><path d="M 480.0,140 L 480,160 Q 480.0,168 472,168 L 204,168 Q 196.0,168 196,176 L 196.0,200" fill="none" stroke="#707070" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#pg-cluster-arrow-muted)"/><path d="M 480.0,140 L 480.0,200" fill="none" stroke="#707070" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#pg-cluster-arrow-muted)"/><path d="M 480.0,140 L 480,160 Q 480.0,168 488,168 L 756,168 Q 764.0,168 764,176 L 764.0,200" fill="none" stroke="#707070" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#pg-cluster-arrow-muted)"/><rect x="200" y="148" width="60" height="12" rx="2" fill="#FFFFFF"/><text x="230" y="157" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MANAGES HA</text><path d="M 296,244 L 380,244" fill="none" stroke="#4263EB" stroke-width="1.2" marker-end="url(#pg-cluster-arrow-accent)"/><rect x="308" y="224" width="60" height="12" rx="2" fill="#FFFFFF"/><text x="338" y="233" fill="#4263EB" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">WAL STREAM</text><path d="M 256,288 L 256,308 Q 256,316 264,316 L 792,316 Q 800,316 800,308 L 800,288" fill="none" stroke="#4263EB" stroke-width="1.2" marker-end="url(#pg-cluster-arrow-accent)"/><rect x="496" y="324" width="60" height="12" rx="2" fill="#FFFFFF"/><text x="526" y="333" fill="#4263EB" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">WAL STREAM</text><path d="M 136,288 L 136,308 Q 136,316 128,316 L 80,316 Q 72,316 72,324 L 72,440 Q 72,448 80,448 L 472,448 Q 480.0,448 480,456 L 480.0,472" fill="none" stroke="#707070" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#pg-cluster-arrow-muted)"/><rect x="176" y="428" width="112" height="12" rx="2" fill="#FFFFFF"/><text x="232" y="437" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">WAL ARCHIVE + BACKUPS</text><rect x="304" y="88" width="352" height="52" rx="6" fill="#FFFFFF"/><rect x="304" y="88" width="352" height="52" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1"/><text x="480" y="110" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">CloudNativePG operator</text><text x="480" y="124" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">watches the Cluster CRD · manages failover</text><rect x="96" y="200" width="200" height="88" rx="6" fill="#FFFFFF"/><rect x="96" y="200" width="200" height="88" rx="6" fill="rgba(66,99,235,0.08)" stroke="#4263EB" stroke-width="1.2"/><text x="196" y="230" fill="#4263EB" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Primary</text><text x="196" y="244" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">zone 1</text><text x="196" y="258" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">pg-cluster-1</text><text x="196" y="272" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">RW · 5432</text><rect x="380" y="200" width="200" height="88" rx="6" fill="#FFFFFF"/><rect x="380" y="200" width="200" height="88" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1"/><text x="480" y="230" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Replica 1</text><text x="480" y="244" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">zone 2</text><text x="480" y="258" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">pg-cluster-2</text><text x="480" y="272" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">RO · 5432</text><rect x="664" y="200" width="200" height="88" rx="6" fill="#FFFFFF"/><rect x="664" y="200" width="200" height="88" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1"/><text x="764" y="230" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Replica 2</text><text x="764" y="244" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">zone 3</text><text x="764" y="258" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">pg-cluster-3</text><text x="764" y="272" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">RO · 5432</text><rect x="96" y="336" width="768" height="56" rx="6" fill="#FFFFFF"/><rect x="96" y="336" width="768" height="56" rx="6" fill="rgba(17,17,17,0.05)" stroke="#707070" stroke-width="1"/><text x="480" y="360" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Azure Premium SSD v2</text><text x="480" y="374" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">persistent volume claims · every instance persists here</text><rect x="392" y="472" width="176" height="56" rx="6" fill="#FFFFFF"/><rect x="392" y="472" width="176" height="56" rx="6" fill="rgba(17,17,17,0.03)" stroke="rgba(17,17,17,0.30)" stroke-width="1"/><text x="480" y="496" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Azure Blob Storage</text><text x="480" y="510" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">backups + WAL archive</text></svg>
+<figcaption>The target: a CloudNativePG-managed primary and two streaming replicas across three zones, persisting to Premium SSD v2 and archiving WAL to Blob Storage. <a href="/blog/diagrams/pg-cluster.html">Open the interactive version.</a></figcaption>
+</figure>
+<h3>Three Kubernetes Services (auto-created by CNPG)</h3>
+<table>
+  <thead><tr><th>Service</th><th>Routes to</th><th>Use it for</th></tr></thead>
+  <tbody>
+    <tr><td><code>pg-cluster-rw</code></td><td>Primary only</td><td>Reads and writes</td></tr>
+    <tr><td><code>pg-cluster-ro</code></td><td>Replicas only</td><td>Read-only traffic</td></tr>
+    <tr><td><code>pg-cluster-r</code></td><td>Any instance</td><td>Reads that can hit any node</td></tr>
+  </tbody>
+</table>
+<p>Your application connects to <code>pg-cluster-rw</code> for writes and <code>pg-cluster-ro</code> for reads. If the primary dies, CNPG promotes a replica and re-points the <code>-rw</code> service. Zero application code changes needed.</p>
+<hr>
+<h2>2. Why CloudNativePG</h2>
+<p>Three major PostgreSQL operators dominate the Kubernetes ecosystem. Here’s why this guide uses CloudNativePG:</p>
+<p><strong>CloudNativePG (CNPG)</strong> — Built from scratch for Kubernetes. No external HA tools (no Patroni, no repmgr). Uses the Kubernetes API server directly as the source of truth. CNCF-hosted project backed by EDB and upstream PostgreSQL contributors. Microsoft’s official AKS documentation uses CNPG.</p>
+<p><strong>Crunchy PGO</strong> — Battle-tested, built on Patroni + pgBackRest. More moving parts but arguably the most production-proven option. Uses Patroni as an intermediate HA layer between Kubernetes and PostgreSQL.</p>
+<p><strong>Zalando postgres-operator</strong> — Also Patroni-based. Great for Zalando-style infrastructure but less actively maintained than the other two in recent years.</p>
+<p>For AKS specifically, CNPG is the recommended path because Microsoft has partnered directly with the CloudNativePG project and all their official HA PostgreSQL documentation is built around it.</p>
+<hr>
+<h2>3. Prerequisites</h2>
+<p>Before starting, you need:</p>
+<ul>
+<li>
+<p><strong>Azure CLI</strong> (v2.60+) installed and authenticated (<code>az login</code>)</p></li>
+<li>
+<p><strong>kubectl</strong> installed (<code>az aks install-cli</code>)</p></li>
+<li>
+<p><strong>Helm</strong> v3 installed</p></li>
+<li>
+<p>An Azure subscription with <strong>Owner</strong> or <strong>User Access Administrator + Contributor</strong> roles</p></li>
+<li>
+<p>Basic familiarity with Kubernetes concepts (Pods, PVCs, Services, Namespaces)</p></li></ul>
+
+<hr>
+<h2>4. Step 1 — Provision AKS Infrastructure</h2>
+<h3>Set environment variables</h3>
+<pre><code># Customize these
+export RESOURCE_GROUP="rg-postgres-ha"
+export CLUSTER_NAME="aks-postgres-ha"
+export LOCATION="eastus"                    # Choose a region with 3 AZs
+export K8S_VERSION="1.31"                   # Check latest: az aks get-versions -l $LOCATION
+export PG_NAMESPACE="postgres"
+export NODE_VM_SIZE="Standard_D4ds_v5"      # 4 vCPU, 16 GB RAM — good starting point
+</code></pre>
+<h3>Create the resource group</h3>
+<pre><code>az group create \
+  --name $RESOURCE_GROUP \
+  --location $LOCATION
+</code></pre>
+<h3>Create a multi-zone AKS cluster</h3>
+<p>This is critical — we need nodes spread across 3 availability zones for true HA:</p>
+<pre><code>az aks create \
+  --resource-group $RESOURCE_GROUP \
+  --name $CLUSTER_NAME \
+  --node-count 3 \
+  --zones 1 2 3 \
+  --node-vm-size $NODE_VM_SIZE \
+  --kubernetes-version $K8S_VERSION \
+  --network-plugin azure \
+  --network-plugin-mode overlay \
+  --enable-managed-identity \
+  --enable-workload-identity \
+  --enable-oidc-issuer \
+  --generate-ssh-keys \
+  --tier standard
+</code></pre>
+<p>Key flags explained:</p>
+<ul>
+<li>
+<p><code>--zones 1 2 3</code> — Spreads nodes across all three Azure Availability Zones</p></li>
+<li>
+<p><code>--enable-workload-identity</code> — Required for CNPG to authenticate to Azure Blob Storage for backups without secrets</p></li>
+<li>
+<p><code>--enable-oidc-issuer</code> — Required for workload identity federation</p></li>
+<li>
+<p><code>--tier standard</code> — Production tier with uptime SLA (vs. the free tier)</p></li></ul>
+
+<h3>Get credentials</h3>
+<pre><code>az aks get-credentials \
+  --resource-group $RESOURCE_GROUP \
+  --name $CLUSTER_NAME
+</code></pre>
+<h3>Verify nodes are spread across zones</h3>
+<pre><code>kubectl get nodes -o custom-columns=\
+NAME:.metadata.name,\
+ZONE:.metadata.labels.topology\\.kubernetes\\.io/zone
+</code></pre>
+<p>Expected output — three nodes, three zones:</p>
+<pre><code>NAME                              ZONE
+aks-nodepool1-12345678-vmss0000   eastus-1
+aks-nodepool1-12345678-vmss0001   eastus-2
+aks-nodepool1-12345678-vmss0002   eastus-3
+</code></pre>
+<hr>
+<h2>5. Step 2 — Install the CloudNativePG Operator</h2>
+<h3>Option A: Direct YAML manifest (simplest)</h3>
+<pre><code>kubectl apply --server-side -f \
+  https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/release-1.25/releases/cnpg-1.25.1.yaml
+</code></pre>
+<h3>Option B: Helm (recommended for production)</h3>
+<pre><code>helm repo add cnpg https://cloudnative-pg.github.io/charts
+helm repo update
+
+helm upgrade --install cnpg \
+  --namespace cnpg-system \
+  --create-namespace \
+  cnpg/cloudnative-pg
+</code></pre>
+<h3>Verify the operator is running</h3>
+<pre><code>kubectl get deployment -n cnpg-system
+</code></pre>
+<pre><code>NAME                      READY   UP-TO-DATE   AVAILABLE
+cnpg-controller-manager   1/1     1            1
+</code></pre>
+<h3>(Optional) Install the kubectl CNPG plugin</h3>
+<p>This gives you <code>kubectl cnpg status</code>, <code>kubectl cnpg promote</code>, and other handy commands:</p>
+<pre><code>curl -sSfL \
+  https://github.com/cloudnative-pg/cloudnative-pg/raw/main/hack/install-cnpg-plugin.sh | \
+  sudo sh -s -- -b /usr/local/bin
+</code></pre>
+<hr>
+<h2>6. Step 3 — Configure Storage</h2>
+<p>PostgreSQL performance is tightly bound to storage I/O. On AKS, you have two good options:</p>
+<div class="compare">
+  <div class="compare-col">
+    <p class="compare-head">Premium SSD v2</p>
+    <p class="compare-sub"><code>managed-csi-premium-ssd-v2</code></p>
+    <ul class="compare-list">
+      <li data-mark="pro">Zone-redundant</li>
+      <li data-mark="pro">Configurable IOPS and throughput</li>
+      <li data-mark="pro">Simpler setup</li>
+      <li data-mark="pro">Good for most workloads</li>
+    </ul>
+  </div>
+  <div class="compare-col">
+    <p class="compare-head">Local NVMe + Azure Container Storage</p>
+    <p class="compare-sub">ephemeral node disks</p>
+    <ul class="compare-list">
+      <li data-mark="pro">~15,000 TPS</li>
+      <li data-mark="pro">Single-digit millisecond latency</li>
+      <li data-mark="con">Ephemeral: replicas required for safety</li>
+      <li data-mark="con">More complex setup</li>
+    </ul>
+  </div>
+</div>
+<p>For this guide, we’ll use <strong>Premium SSD v2</strong> — the simpler, more commonly used option. Create a StorageClass:</p>
+<pre><code># storage-class.yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: cnpg-premium-ssd
+provisioner: disk.csi.azure.com
+parameters:
+  skuName: PremiumV2_LRS
+  DiskIOPSReadWrite: "3000"
+  DiskMBpsReadWrite: "125"
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+</code></pre>
+<pre><code>kubectl apply -f storage-class.yaml
+</code></pre>
+<p><code>WaitForFirstConsumer</code> is critical — it ensures the PVC is created in the same zone as the Pod, avoiding cross-zone data access.</p>
+<hr>
+<h2>7. Step 4 — Create Secrets</h2>
+<h3>Application user password</h3>
+<pre><code>kubectl create namespace $PG_NAMESPACE
+
+# Generate a strong random password
+PG_APP_PASSWORD=$(openssl rand -base64 24)
+
+kubectl create secret generic pg-app-user \
+  --from-literal=username=app \
+  --from-literal=password="${PG_APP_PASSWORD}" \
+  --namespace $PG_NAMESPACE
+
+echo "App password: $PG_APP_PASSWORD"
+# Save this somewhere safe!
+</code></pre>
+<h3>Superuser password (optional — CNPG auto-generates one if omitted)</h3>
+<pre><code>PG_SUPERUSER_PASSWORD=$(openssl rand -base64 24)
+
+kubectl create secret generic pg-superuser \
+  --from-literal=username=postgres \
+  --from-literal=password="${PG_SUPERUSER_PASSWORD}" \
+  --namespace $PG_NAMESPACE
+</code></pre>
+<hr>
+<h2>8. Step 5 — Deploy the PostgreSQL Cluster</h2>
+<p>This is the main event. One YAML creates a primary and two streaming replicas:</p>
+<pre><code># pg-cluster.yaml
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-cluster
+  namespace: postgres
+spec:
+  # -------------------------------------------------------
+  # INSTANCES: 1 primary + 2 replicas = 3 total
+  # -------------------------------------------------------
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.2
+
+  # -------------------------------------------------------
+  # PRIMARY UPDATE STRATEGY
+  # -------------------------------------------------------
+  # "unsupervised" = automatic switchover during rolling updates
+  # "supervised"   = wait for manual switchover (safer for prod)
+  primaryUpdateStrategy: unsupervised
+
+  # -------------------------------------------------------
+  # STORAGE
+  # -------------------------------------------------------
+  storage:
+    storageClass: cnpg-premium-ssd
+    size: 50Gi
+
+  walStorage:
+    storageClass: cnpg-premium-ssd
+    size: 10Gi
+
+  # -------------------------------------------------------
+  # BOOTSTRAP — Initialize a new cluster
+  # -------------------------------------------------------
+  bootstrap:
+    initdb:
+      database: appdb
+      owner: app
+      secret:
+        name: pg-app-user
+      postInitSQL:
+        - CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+        - CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+  # -------------------------------------------------------
+  # SUPERUSER SECRET
+  # -------------------------------------------------------
+  superuserSecret:
+    name: pg-superuser
+
+  # -------------------------------------------------------
+  # POSTGRESQL CONFIGURATION
+  # -------------------------------------------------------
+  postgresql:
+    parameters:
+      # Memory (tune based on your node size)
+      shared_buffers: "1GB"
+      effective_cache_size: "3GB"
+      work_mem: "64MB"
+      maintenance_work_mem: "256MB"
+
+      # WAL
+      wal_level: "replica"
+      max_wal_senders: "10"
+      max_replication_slots: "10"
+      wal_buffers: "64MB"
+
+      # Checkpoints
+      checkpoint_completion_target: "0.9"
+      checkpoint_timeout: "15min"
+
+      # Query planner
+      random_page_cost: "1.1"       # SSD-optimized
+      effective_io_concurrency: "200"
+
+      # Logging
+      log_min_duration_statement: "1000"   # Log queries &gt; 1s
+      log_checkpoints: "on"
+      log_connections: "on"
+      log_disconnections: "on"
+
+    pg_hba:
+      - host all all 10.0.0.0/8 scram-sha-256
+      - host all all 172.16.0.0/12 scram-sha-256
+
+  # -------------------------------------------------------
+  # ANTI-AFFINITY — One instance per zone
+  # -------------------------------------------------------
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: topology.kubernetes.io/zone
+    podAntiAffinityType: required
+
+  # -------------------------------------------------------
+  # RESOURCES
+  # -------------------------------------------------------
+  resources:
+    requests:
+      memory: "2Gi"
+      cpu: "1"
+    limits:
+      memory: "4Gi"
+      cpu: "2"
+
+  # -------------------------------------------------------
+  # MONITORING
+  # -------------------------------------------------------
+  monitoring:
+    enablePodMonitor: true
+
+  # -------------------------------------------------------
+  # MAINTENANCE WINDOWS
+  # -------------------------------------------------------
+  nodeMaintenanceWindow:
+    inProgress: false
+    reusePVC: true
+</code></pre>
+<h3>Deploy it</h3>
+<pre><code>kubectl apply -f pg-cluster.yaml
+</code></pre>
+<h3>Watch it come up</h3>
+<pre><code>kubectl get pods -n postgres -w
+</code></pre>
+<pre><code>NAME            READY   STATUS    RESTARTS   AGE
+pg-cluster-1    1/1     Running   0          2m     # Primary
+pg-cluster-2    1/1     Running   0          90s    # Replica 1
+pg-cluster-3    1/1     Running   0          60s    # Replica 2
+</code></pre>
+<h3>Check cluster status</h3>
+<pre><code>kubectl cnpg status pg-cluster -n postgres
+</code></pre>
+<pre><code>Cluster Summary
+Name:              pg-cluster
+Namespace:         postgres
+PostgreSQL Image:  ghcr.io/cloudnative-pg/postgresql:17.2
+Primary instance:  pg-cluster-1
+Status:            Cluster in healthy state
+Instances:         3
+Ready instances:   3
+
+Instances status
+Name           Database Size  Current LSN  Replication role  Status
+----           -------------  -----------  ----------------  ------
+pg-cluster-1   42 MB          0/7000060    Primary           OK
+pg-cluster-2   42 MB          0/7000060    Standby (async)   OK
+pg-cluster-3   42 MB          0/7000060    Standby (async)   OK
+</code></pre>
+<h3>Verify zone distribution</h3>
+<pre><code>kubectl get pods -n postgres -o custom-columns=\
+POD:.metadata.name,\
+NODE:.spec.nodeName,\
+ZONE:.metadata.labels.topology\\.kubernetes\\.io/zone
+</code></pre>
+<pre><code>POD             NODE                              ZONE
+pg-cluster-1    aks-nodepool1-...-vmss0000        eastus-1
+pg-cluster-2    aks-nodepool1-...-vmss0001        eastus-2
+pg-cluster-3    aks-nodepool1-...-vmss0002        eastus-3
+</code></pre>
+<hr>
+<h2>9. Step 6 — Configure Backups</h2>
+<h3>Create a storage account for backups</h3>
+<pre><code>STORAGE_ACCOUNT_NAME="pgbackups$(openssl rand -hex 4)"
+
+az storage account create \
+  --name $STORAGE_ACCOUNT_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --location $LOCATION \
+  --sku Standard_ZRS \
+  --kind StorageV2
+
+az storage container create \
+  --name backups \
+  --account-name $STORAGE_ACCOUNT_NAME
+</code></pre>
+<h3>Set up Workload Identity for backup access (no secrets!)</h3>
+<pre><code># Get the OIDC issuer URL
+AKS_OIDC_ISSUER=$(az aks show \
+  --name $CLUSTER_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --query "oidcIssuerProfile.issuerUrl" -o tsv)
+
+# Create a managed identity
+az identity create \
+  --name mi-pg-backup \
+  --resource-group $RESOURCE_GROUP \
+  --location $LOCATION
+
+MI_CLIENT_ID=$(az identity show \
+  --name mi-pg-backup \
+  --resource-group $RESOURCE_GROUP \
+  --query clientId -o tsv)
+
+MI_OBJECT_ID=$(az identity show \
+  --name mi-pg-backup \
+  --resource-group $RESOURCE_GROUP \
+  --query principalId -o tsv)
+
+# Grant Storage Blob Data Contributor role
+STORAGE_ACCOUNT_ID=$(az storage account show \
+  --name $STORAGE_ACCOUNT_NAME \
+  --resource-group $RESOURCE_GROUP \
+  --query id -o tsv)
+
+az role assignment create \
+  --assignee-object-id $MI_OBJECT_ID \
+  --role "Storage Blob Data Contributor" \
+  --scope $STORAGE_ACCOUNT_ID
+
+# Create federated credential
+# CNPG creates a service account named after the cluster
+az identity federated-credential create \
+  --name pg-cluster-fedcred \
+  --identity-name mi-pg-backup \
+  --resource-group $RESOURCE_GROUP \
+  --issuer $AKS_OIDC_ISSUER \
+  --subject system:serviceaccount:${PG_NAMESPACE}:pg-cluster \
+  --audience api://AzureADTokenExchange
+</code></pre>
+<h3>Add backup configuration to the cluster</h3>
+<p>Update <code>pg-cluster.yaml</code> — add these sections under <code>spec:</code>:</p>
+<pre><code>  # -------------------------------------------------------
+  # SERVICE ACCOUNT ANNOTATION (Workload Identity)
+  # -------------------------------------------------------
+  serviceAccountTemplate:
+    metadata:
+      annotations:
+        azure.workload.identity/client-id: "&lt;MI_CLIENT_ID&gt;"
+      labels:
+        azure.workload.identity/use: "true"
+
+  # -------------------------------------------------------
+  # BACKUP CONFIGURATION
+  # -------------------------------------------------------
+  backup:
+    barmanObjectStore:
+      destinationPath: "https://&lt;STORAGE_ACCOUNT_NAME&gt;.blob.core.windows.net/backups/"
+      azureCredentials:
+        inheritFromAzureAD: true
+      wal:
+        compression: gzip
+        maxParallel: 2
+      data:
+        compression: gzip
+    retentionPolicy: "30d"
+</code></pre>
+<p>Replace <code>&lt;MI_CLIENT_ID&gt;</code> and <code>&lt;STORAGE_ACCOUNT_NAME&gt;</code> with your actual values.</p>
+<pre><code>kubectl apply -f pg-cluster.yaml
+</code></pre>
+<h3>Create a scheduled backup</h3>
+<pre><code># scheduled-backup.yaml
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: pg-cluster-daily-backup
+  namespace: postgres
+spec:
+  schedule: "0 2 * * *"          # 2 AM UTC daily
+  backupOwnerReference: self
+  cluster:
+    name: pg-cluster
+  method: barmanObjectStore
+  immediate: true                 # Take first backup immediately
+</code></pre>
+<pre><code>kubectl apply -f scheduled-backup.yaml
+</code></pre>
+<h3>Verify backup</h3>
+<pre><code>kubectl get backups -n postgres
+</code></pre>
+<pre><code>NAME                             AGE   COMPLETED   ...
+pg-cluster-daily-backup-20260201   1m    True
+</code></pre>
+<hr>
+<h2>10. Step 7 — Monitoring</h2>
+<h3>Deploy Prometheus + Grafana with Helm</h3>
+<pre><code>helm repo add prometheus-community \
+  https://prometheus-community.github.io/helm-charts
+helm repo update
+
+helm upgrade --install prometheus \
+  prometheus-community/kube-prometheus-stack \
+  --namespace monitoring \
+  --create-namespace \
+  --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
+  --set prometheus.prometheusSpec.podMonitorSelectorNilUsesHelmValues=false
+</code></pre>
+<h3>Create a PodMonitor for CNPG</h3>
+<pre><code># pg-pod-monitor.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: pg-cluster-monitor
+  namespace: postgres
+  labels:
+    cnpg.io/cluster: pg-cluster
+spec:
+  selector:
+    matchLabels:
+      cnpg.io/cluster: pg-cluster
+  podMetricsEndpoints:
+    - port: metrics
+</code></pre>
+<pre><code>kubectl apply -f pg-pod-monitor.yaml
+</code></pre>
+<p>Each CNPG instance exposes metrics at <code>:9187/metrics</code> including replication lag, transaction rates, connection counts, WAL generation rate, and buffer hit ratios. CloudNativePG provides a ready-made Grafana dashboard you can import.</p>
+<hr>
+<h2>11. Step 8 — Test Failover</h2>
+<p>This is the most important step. Never ship to production without testing failover.</p>
+<h3>Check current state</h3>
+<pre><code>kubectl cnpg status pg-cluster -n postgres
+</code></pre>
+<p>Note which pod is the primary (e.g., <code>pg-cluster-1</code>).</p>
+<h3>Simulate a failure — delete the primary pod</h3>
+<pre><code>kubectl delete pod pg-cluster-1 -n postgres
+</code></pre>
+<h3>Watch the failover</h3>
+<pre><code>kubectl get pods -n postgres -w
+</code></pre>
+<p>What happens:</p>
+<pre><code>  BEFORE FAILOVER                         AFTER FAILOVER
+  ================                        ================
+
+  pg-cluster-1  ◄── Primary (DELETED)     pg-cluster-1  ◄── Replica (rebuilt)
+  pg-cluster-2  ◄── Replica               pg-cluster-2  ◄── PRIMARY (promoted!)
+  pg-cluster-3  ◄── Replica               pg-cluster-3  ◄── Replica
+
+  Failover time: typically 5-30 seconds
+</code></pre>
+<h3>Verify the new topology</h3>
+<pre><code>kubectl cnpg status pg-cluster -n postgres
+</code></pre>
+<p>The <code>-rw</code> service automatically re-points to the new primary. Applications connected via the service DNS name reconnect transparently.</p>
+<h3>Controlled switchover (for maintenance)</h3>
+<pre><code>kubectl cnpg promote pg-cluster pg-cluster-3 -n postgres
+</code></pre>
+<p>This does a graceful switchover — completes in-flight transactions on the old primary, promotes the target replica, then demotes the old primary to replica. Much cleaner than a crash failover.</p>
+<hr>
+<h2>12. How Streaming Replication Actually Works</h2>
+<p>Understanding what’s happening under the hood helps you debug replication lag and make informed tuning decisions.</p>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 416" role="img" aria-labelledby="pg-wal-replication-title pg-wal-replication-desc" class="diagram-svg"><title id="pg-wal-replication-title">How streaming replication moves a commit to a replica</title><desc id="pg-wal-replication-desc">A client commit is written to the WAL buffer, flushed to 16 MB WAL segment files, shipped by the wal_sender process over a TCP/TLS connection to the replica’s wal_receiver, and applied to the replica’s data files.</desc><defs><marker id="pg-wal-replication-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#707070"/></marker><marker id="pg-wal-replication-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4263EB"/></marker><marker id="pg-wal-replication-arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#111111"/></marker><marker id="pg-wal-replication-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#707070" stroke-width="1.2"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/><rect x="48" y="56" width="416" height="328" rx="8" fill="rgba(17,17,17,0.02)" stroke="rgba(17,17,17,0.10)" stroke-width="0.8"/><rect x="60" y="60" width="44" height="12" rx="2" fill="#FFFFFF"/><text x="82" y="69" fill="rgba(17,17,17,0.45)" font-size="7" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.14em">PRIMARY</text><rect x="496" y="56" width="416" height="328" rx="8" fill="rgba(17,17,17,0.02)" stroke="rgba(17,17,17,0.10)" stroke-width="0.8"/><rect x="508" y="60" width="44" height="12" rx="2" fill="#FFFFFF"/><text x="530" y="69" fill="rgba(17,17,17,0.45)" font-size="7" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.14em">REPLICA</text><path d="M 148.0,136 L 148.0,176" fill="none" stroke="#707070" stroke-width="1.2" marker-end="url(#pg-wal-replication-arrow-muted)"/><rect x="156" y="148" width="124" height="12" rx="2" fill="#FFFFFF"/><text x="218" y="157" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">BEGIN · INSERT · COMMIT</text><path d="M 240,204 L 296,204" fill="none" stroke="#707070" stroke-width="1.2" marker-end="url(#pg-wal-replication-arrow-muted)"/><rect x="248" y="184" width="36" height="12" rx="2" fill="#FFFFFF"/><text x="266" y="193" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">FLUSH</text><path d="M 376.0,232 L 376,264 Q 376.0,272 368,272 L 172,272 Q 164.0,272 164,280 L 164.0,296" fill="none" stroke="#707070" stroke-width="1.2" marker-end="url(#pg-wal-replication-arrow-muted)"/><path d="M 248,320 L 528,320" fill="none" stroke="#4263EB" stroke-width="1.2" marker-end="url(#pg-wal-replication-arrow-accent)"/><rect x="344" y="300" width="88" height="12" rx="2" fill="#FFFFFF"/><text x="388" y="309" fill="#4263EB" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">TCP / TLS STREAM</text><path d="M 612.0,296 L 612.0,232" fill="none" stroke="#707070" stroke-width="1.2" marker-end="url(#pg-wal-replication-arrow-muted)"/><rect x="620" y="256" width="36" height="12" rx="2" fill="#FFFFFF"/><text x="638" y="265" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">APPLY</text><rect x="80" y="88" width="136" height="48" rx="6" fill="#FFFFFF"/><rect x="80" y="88" width="136" height="48" rx="6" fill="rgba(112,112,112,0.10)" stroke="#8A8A8A" stroke-width="1"/><text x="148" y="114" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Client</text><rect x="80" y="176" width="160" height="56" rx="6" fill="#FFFFFF"/><rect x="80" y="176" width="160" height="56" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1"/><text x="160" y="200" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">WAL buffer</text><text x="160" y="214" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">in memory · written first</text><rect x="296" y="176" width="160" height="56" rx="6" fill="#FFFFFF"/><rect x="296" y="176" width="160" height="56" rx="6" fill="rgba(17,17,17,0.05)" stroke="#707070" stroke-width="1"/><text x="376" y="200" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">WAL segment files</text><text x="376" y="214" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">pg_wal/ · 16 MB each</text><rect x="80" y="296" width="168" height="48" rx="6" fill="#FFFFFF"/><rect x="80" y="296" width="168" height="48" rx="6" fill="rgba(66,99,235,0.08)" stroke="#4263EB" stroke-width="1.2"/><text x="164" y="316" fill="#4263EB" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">wal_sender</text><text x="164" y="330" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">process on primary</text><rect x="528" y="296" width="168" height="48" rx="6" fill="#FFFFFF"/><rect x="528" y="296" width="168" height="48" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1"/><text x="612" y="316" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">wal_receiver</text><text x="612" y="330" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">process on replica</text><rect x="528" y="176" width="168" height="56" rx="6" fill="#FFFFFF"/><rect x="528" y="176" width="168" height="56" rx="6" fill="rgba(17,17,17,0.05)" stroke="#707070" stroke-width="1"/><text x="612" y="200" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Replica data files</text><text x="612" y="214" fill="#707070" font-size="9" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle">consistent, modulo lag</text></svg>
+<figcaption>How a commit travels: WAL buffer, WAL segment files, wal_sender, a TCP/TLS stream, wal_receiver, replica data files.</figcaption>
+</figure>
+<p>Key processes involved:</p>
+<ul>
+<li>
+<p><strong>wal_sender</strong> — Runs on the primary. One process per connected replica. Reads WAL records and sends them over the network.</p></li>
+<li>
+<p><strong>wal_receiver</strong> — Runs on each replica. Connects to the primary, receives WAL records, writes them to local WAL files.</p></li>
+<li>
+<p><strong>startup process</strong> — Runs on each replica. Replays received WAL records against the local data files.</p></li></ul>
+
+<h3>Checking replication status</h3>
+<pre><code># Connect to the primary
+kubectl exec -it pg-cluster-1 -n postgres -- psql -U postgres
+
+# Check replication status
+SELECT client_addr,
+       state,
+       sent_lsn,
+       write_lsn,
+       flush_lsn,
+       replay_lsn,
+       write_lag,
+       flush_lag,
+       replay_lag
+FROM pg_stat_replication;
+</code></pre>
+<hr>
+<h2>13. Synchronous vs Asynchronous Replication</h2>
+<p>By default, CNPG uses <strong>asynchronous replication</strong> — the primary doesn’t wait for replicas to confirm receipt before committing. This is faster but has a small window for data loss during failover.</p>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 392" role="img" aria-labelledby="pg-sync-vs-async-title pg-sync-vs-async-desc" class="diagram-svg"><title id="pg-sync-vs-async-title">Asynchronous versus synchronous replication</title><desc id="pg-sync-vs-async-desc">Left, asynchronous: the primary writes WAL, returns OK to the client, then ships WAL to the replica. Right, synchronous: the primary ships WAL and waits for the replica’s acknowledgement before returning OK.</desc><defs><marker id="pg-sync-vs-async-arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#707070"/></marker><marker id="pg-sync-vs-async-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4263EB"/></marker><marker id="pg-sync-vs-async-arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#111111"/></marker><marker id="pg-sync-vs-async-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#707070" stroke-width="1.2"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/><line x1="480" y1="40" x2="480" y2="352" stroke="#D4D4D4" stroke-width="1" stroke-dasharray="6,6"/><line x1="124.0" y1="108" x2="124.0" y2="328" stroke="rgba(17,17,17,0.20)" stroke-width="1" stroke-dasharray="3,3"/><line x1="276.0" y1="108" x2="276.0" y2="328" stroke="rgba(17,17,17,0.20)" stroke-width="1" stroke-dasharray="3,3"/><line x1="428.0" y1="108" x2="428.0" y2="328" stroke="rgba(17,17,17,0.20)" stroke-width="1" stroke-dasharray="3,3"/><line x1="588.0" y1="108" x2="588.0" y2="328" stroke="rgba(17,17,17,0.20)" stroke-width="1" stroke-dasharray="3,3"/><line x1="740.0" y1="108" x2="740.0" y2="328" stroke="rgba(17,17,17,0.20)" stroke-width="1" stroke-dasharray="3,3"/><line x1="892.0" y1="108" x2="892.0" y2="328" stroke="rgba(17,17,17,0.20)" stroke-width="1" stroke-dasharray="3,3"/><path d="M 124.0,144 L 276.0,144" fill="none" stroke="#111111" stroke-width="1.2" marker-end="url(#pg-sync-vs-async-arrow-ink)"/><rect x="180" y="124" width="40" height="12" rx="2" fill="#FFFFFF"/><text x="200" y="133" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">COMMIT</text><rect x="272.0" y="144" width="8" height="120" fill="rgba(17,17,17,0.06)" stroke="#707070" stroke-width="0.8"/><path d="M 276.0,200 L 124.0,200" fill="none" stroke="#4263EB" stroke-width="1.2" marker-end="url(#pg-sync-vs-async-arrow-accent)"/><rect x="192" y="180" width="20" height="12" rx="2" fill="#FFFFFF"/><text x="202" y="189" fill="#4263EB" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">OK</text><path d="M 276.0,248 L 428.0,248" fill="none" stroke="#707070" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#pg-sync-vs-async-arrow-open)"/><rect x="284" y="228" width="136" height="12" rx="2" fill="#FFFFFF"/><text x="352" y="237" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEND WAL · FIRE AND FORGET</text><path d="M 588.0,144 L 740.0,144" fill="none" stroke="#111111" stroke-width="1.2" marker-end="url(#pg-sync-vs-async-arrow-ink)"/><rect x="644" y="124" width="40" height="12" rx="2" fill="#FFFFFF"/><text x="664" y="133" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">COMMIT</text><rect x="736.0" y="144" width="8" height="152" fill="rgba(17,17,17,0.06)" stroke="#707070" stroke-width="0.8"/><path d="M 740.0,200 L 892.0,200" fill="none" stroke="#707070" stroke-width="1.2" marker-end="url(#pg-sync-vs-async-arrow-muted)"/><rect x="792" y="180" width="48" height="12" rx="2" fill="#FFFFFF"/><text x="816" y="189" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEND WAL</text><rect x="888.0" y="200" width="8" height="40" fill="rgba(17,17,17,0.06)" stroke="#707070" stroke-width="0.8"/><path d="M 892.0,240 L 740.0,240" fill="none" stroke="#707070" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#pg-sync-vs-async-arrow-muted)"/><rect x="804" y="220" width="24" height="12" rx="2" fill="#FFFFFF"/><text x="816" y="229" fill="#8A8A8A" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ACK</text><path d="M 740.0,284 L 588.0,284" fill="none" stroke="#4263EB" stroke-width="1.2" marker-end="url(#pg-sync-vs-async-arrow-accent)"/><rect x="656" y="264" width="20" height="12" rx="2" fill="#FFFFFF"/><text x="666" y="273" fill="#4263EB" font-size="8" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="middle" letter-spacing="0.06em">OK</text><rect x="72" y="72" width="104" height="36" rx="6" fill="#FFFFFF"/><rect x="72" y="72" width="104" height="36" rx="6" fill="rgba(112,112,112,0.10)" stroke="#8A8A8A" stroke-width="1"/><text x="124" y="92" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Client</text><rect x="224" y="72" width="104" height="36" rx="6" fill="#FFFFFF"/><rect x="224" y="72" width="104" height="36" rx="6" fill="rgba(66,99,235,0.08)" stroke="#4263EB" stroke-width="1.2"/><text x="276" y="92" fill="#4263EB" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Primary</text><rect x="376" y="72" width="104" height="36" rx="6" fill="#FFFFFF"/><rect x="376" y="72" width="104" height="36" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1"/><text x="428" y="92" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Replica</text><rect x="536" y="72" width="104" height="36" rx="6" fill="#FFFFFF"/><rect x="536" y="72" width="104" height="36" rx="6" fill="rgba(112,112,112,0.10)" stroke="#8A8A8A" stroke-width="1"/><text x="588" y="92" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Client</text><rect x="688" y="72" width="104" height="36" rx="6" fill="#FFFFFF"/><rect x="688" y="72" width="104" height="36" rx="6" fill="rgba(66,99,235,0.08)" stroke="#4263EB" stroke-width="1.2"/><text x="740" y="92" fill="#4263EB" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Primary</text><rect x="840" y="72" width="104" height="36" rx="6" fill="#FFFFFF"/><rect x="840" y="72" width="104" height="36" rx="6" fill="#FFFFFF" stroke="#111111" stroke-width="1"/><text x="892" y="92" fill="#111111" font-size="12" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="middle">Replica</text><text x="56" y="56" fill="#707070" font-size="8" font-weight="500" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="start" letter-spacing="0.16em">ASYNCHRONOUS · DEFAULT</text><text x="520" y="56" fill="#707070" font-size="8" font-weight="500" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="start" letter-spacing="0.16em">SYNCHRONOUS</text><text x="288.0" y="176" fill="#707070" font-size="8" font-weight="400" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="start">write WAL</text><text x="752.0" y="176" fill="#707070" font-size="8" font-weight="400" font-family="'JetBrains Mono', 'Space Mono', monospace" text-anchor="start">write WAL</text></svg>
+<figcaption>Asynchronous replication returns OK before the replica has the WAL; synchronous replication waits for the acknowledgement.</figcaption>
+</figure>
+<h3>Enable synchronous replication</h3>
+<p>Add to your Cluster spec:</p>
+<pre><code>spec:
+  minSyncReplicas: 1
+  maxSyncReplicas: 2
+</code></pre>
+<p>With <code>minSyncReplicas: 1</code>, at least one replica must confirm every transaction before the primary returns success. This gives you <strong>RPO = 0</strong> (zero data loss) at the cost of higher write latency.</p>
+<p>CNPG automatically manages the <code>synchronous_standby_names</code> PostgreSQL parameter based on these values.</p>
+<h3>Self-healing mode</h3>
+<p>If you want synchronous replication that degrades gracefully when replicas are unavailable (writes continue even if no sync replica is up):</p>
+<pre><code>spec:
+  minSyncReplicas: 1
+  maxSyncReplicas: 2
+  postgresql:
+    parameters:
+      cnpg.io/dataDurability: "preferred"    # vs "required" (default)
+</code></pre>
+<hr>
+<h2>14. Production Hardening Checklist</h2>
+<ul class="checklist">
+  <li>Multi-zone AKS (<code>--zones 1 2 3</code>)</li>
+  <li>Pod anti-affinity by zone (<code>topology.kubernetes.io/zone</code>)</li>
+  <li>Separate WAL storage (<code>walStorage</code> in the Cluster spec)</li>
+  <li>Premium SSD v2 or NVMe storage</li>
+  <li>Resource requests <em>and</em> limits set</li>
+  <li>Daily automated backups to Blob Storage</li>
+  <li>WAL archiving enabled (continuous PITR)</li>
+  <li>Monitoring (Prometheus + PodMonitor)</li>
+  <li>Connection pooling (PgBouncer via the CNPG Pooler CRD)</li>
+  <li>TLS enabled (on by default in CNPG)</li>
+  <li>Network policies limiting database access</li>
+  <li>PodDisruptionBudget (CNPG creates one)</li>
+  <li>Tested failover in staging</li>
+  <li>Tested backup restore in staging</li>
+  <li>Log queries over 1 s (<code>log_min_duration_statement</code>)</li>
+  <li><code>pg_stat_statements</code> enabled</li>
+  <li>Alerting on replication lag above threshold</li>
+  <li>Alerting on backup failures</li>
+  <li>Alerting on disk usage above 80%</li>
+</ul>
+<h3>Add PgBouncer connection pooling</h3>
+<pre><code># pg-pooler.yaml
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: pg-cluster-pooler-rw
+  namespace: postgres
+spec:
+  cluster:
+    name: pg-cluster
+  instances: 2
+  type: rw
+  pgbouncer:
+    poolMode: transaction
+    parameters:
+      max_client_conn: "1000"
+      default_pool_size: "25"
+</code></pre>
+<pre><code>kubectl apply -f pg-pooler.yaml
+</code></pre>
+<p>Applications connect to the Pooler service instead of the cluster service directly.</p>
+<h3>Add a Network Policy</h3>
+<pre><code># pg-network-policy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pg-cluster-access
+  namespace: postgres
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: pg-cluster
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: my-application
+      ports:
+        - protocol: TCP
+          port: 5432
+</code></pre>
+<hr>
+<h2>15. Operator Comparison</h2>
+<p>FeatureCloudNativePGCrunchy PGOZalando<strong>HA Mechanism</strong>Kubernetes-native (no Patroni)PatroniPatroni<strong>Backup Tool</strong>Barman CloudpgBackRestWAL-G / WAL-E<strong>Connection Pooler</strong>PgBouncer (built-in CRD)PgBouncer (built-in)External<strong>Monitoring</strong>Prometheus exporter (built-in)pgMonitor + PrometheusSeparate setup<strong>License</strong>Apache 2.0Apache 2.0MIT<strong>AKS Official Support</strong>✓ (Microsoft docs)CommunityCommunity<strong>Major Version Upgrades</strong>Via importVia PGO (pg_upgrade)Manual<strong>CNCF Project</strong>✓✗✗<strong>Kubernetes-Only Dependencies</strong>✓✗ (etcd via Patroni)✗ (etcd via Patroni)<strong>Maturity</strong>Since 2022 (EDB roots)Since 2017Since 2017</p>
+<hr>
+<h2>16. Common Pitfalls</h2>
+<h3>1. Storage in the wrong zone</h3>
+<p>If <code>volumeBindingMode</code> isn’t set to <code>WaitForFirstConsumer</code>, your PVC might be provisioned in Zone 1 while the Pod runs in Zone 2. This either fails entirely or adds catastrophic latency. Always use <code>WaitForFirstConsumer</code>.</p>
+<h3>2. Forgetting WAL storage separation</h3>
+<p>PostgreSQL writes WAL sequentially and data files randomly. Putting them on the same disk means they compete for I/O. Use <code>walStorage</code> in the Cluster spec to give WAL its own PVC.</p>
+<h3>3. Not testing backup restores</h3>
+<p>A backup that hasn’t been tested is not a backup. Periodically restore from your Blob Storage backup into a test cluster:</p>
+<pre><code>apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-restore-test
+  namespace: postgres-test
+spec:
+  instances: 1
+  storage:
+    size: 50Gi
+    storageClass: cnpg-premium-ssd
+  bootstrap:
+    recovery:
+      source: pg-cluster-backup
+  externalClusters:
+    - name: pg-cluster-backup
+      barmanObjectStore:
+        destinationPath: "https://&lt;STORAGE&gt;.blob.core.windows.net/backups/"
+        azureCredentials:
+          inheritFromAzureAD: true
+</code></pre>
+<h3>4. Ignoring replication lag</h3>
+<p>Even with async replication, lag should be measured in milliseconds. If it’s seconds, something is wrong — usually storage bottleneck, network issues, or the replica is under-provisioned. Set alerts on <code>replay_lag &gt; 1s</code>.</p>
+<h3>5. Running a single instance and calling it “HA”</h3>
+<p><code>instances: 1</code> means no replicas. If that pod dies, you’re down until the PVC reattaches (could be minutes). Minimum for HA is <code>instances: 3</code> across 3 zones.</p>
+<h3>6. Using ALTER SYSTEM</h3>
+<p>CNPG disables <code>ALTER SYSTEM</code> by default because changes made via <code>ALTER SYSTEM</code> aren’t replicated to standbys and aren’t managed by the operator. All configuration must go through the Cluster CRD YAML.</p>
+<hr>
+<h2>17. Conclusion</h2>
+<p>Here’s the complete flow of what we built:</p>
+<ul class="tree">
+  <li>AKS cluster · 3 availability zones, Standard tier
+    <ul>
+      <li>CloudNativePG operator
+        <ul>
+          <li>PostgreSQL cluster
+            <ul>
+              <li>Primary · zone 1 · Premium SSD v2</li>
+              <li>Replica 1 · zone 2 · streaming, async</li>
+              <li>Replica 2 · zone 3 · streaming, async</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>Services
+        <ul>
+          <li><code>pg-cluster-rw</code> → primary, reads + writes</li>
+          <li><code>pg-cluster-ro</code> → replicas, read-only</li>
+          <li><code>pg-cluster-r</code> → any instance</li>
+        </ul>
+      </li>
+      <li>PgBouncer pooler · connection pooling</li>
+      <li>Automated backups → Azure Blob Storage · daily full + continuous WAL archiving</li>
+      <li>Monitoring · Prometheus + Grafana via PodMonitor</li>
+    </ul>
+  </li>
+</ul>
+<table>
+  <thead><tr><th>Guarantee</th><th>What you get</th></tr></thead>
+  <tbody>
+    <tr><td>Failover</td><td>Automatic, 5–30 seconds, zero application code changes</td></tr>
+    <tr><td>RPO</td><td>~0 (async) or exactly 0 (sync mode)</td></tr>
+    <tr><td>RTO</td><td>Under 30 seconds</td></tr>
+    <tr><td>Backups</td><td>Point-in-time recovery to any moment in the last 30 days</td></tr>
+  </tbody>
+</table>
+<p>The combination of AKS multi-zone clusters, CloudNativePG’s operator, and PostgreSQL’s native streaming replication gives you a genuinely production-grade database platform. The operator handles the hard parts — failover detection, replica promotion, service re-routing, WAL management, backup scheduling — while you get to define everything declaratively in version-controlled YAML.</p>
+<p>Start with async replication and 3 instances across 3 zones. Monitor replication lag. Test failover monthly. Test backup restores monthly. That’s 90% of what separates a production database from a resume-driven one.</p>
+<hr>
+<p><em>Built with CloudNativePG 1.25, PostgreSQL 17, AKS 1.31, Azure Premium SSD v2.</em></p>

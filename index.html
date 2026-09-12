@@ -17,19 +17,49 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@thisisshushank">
   <meta name="theme-color" content="#C2BDB1">
+  <script src="/theme-init.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=EB+Garamond:wght@700&family=Playfair+Display:wght@700&family=Bodoni+Moda:wght@700&family=Bevan&family=Archivo+Black&family=VT323&text=Sacdhknprsuy&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/css/variables.css">
   <link rel="stylesheet" href="/src/css/reset.css">
   <link rel="stylesheet" href="/src/css/base.css">
   <link rel="stylesheet" href="/src/css/components.css">
   <link rel="stylesheet" href="/src/css/animations.css">
+  <link rel="stylesheet" href="/src/css/editorial.css">
   <link rel="stylesheet" href="/src/css/home.css">
 </head>
 <body>
-  <!-- Header -->
+  <!--
+    DIRECTION CONTRACT — home (Experience above, Read below)
+    THESIS: The Wanderer collage is the front door; everything under it is the site's
+    drafting sheet — a pull quote, then the newest writing, notebooks and work as rows of
+    the same editorial cards the listings use, filled from the same data.
+    OWN-WORLD: the site's editorial world — Inter Tight display, Inter body, JetBrains
+    Mono labels, white frame with bleeding dashed rules, one blue; user-extended site-wide
+    on 2026-09-12. The collage keeps its own painting light in both themes.
+    STORY: Arrive; read one line of intent; see what is newest; go read it.
+    FIRST VIEWPORT: the collage with the split name and the transparent header bar.
+    FORM: extension of the blog surfaces, user-directed; no seed rolled.
+    FINISH: reviewed by the finish reviewer 2026-09-12 (fix → applied); DESIGN.md refreshed
+  -->
+  <header class="site-header" data-overlay>
+    <div class="site-header-inner">
+      <a href="/" class="site-header-brand">sushi<span class="logo-dot">.</span>lab</a>
+      <div class="site-header-right">
+        <nav class="site-header-nav" aria-label="Primary">
+          <a href="/blog/">Blog</a>
+          <a href="/tutorials/">Tutorials</a>
+          <a href="/projects/">Projects</a>
+          <a href="/about/">About</a>
+        </nav>
+        <button type="button" class="site-header-theme" data-theme-toggle aria-label="Switch to dark theme">
+          <i data-lucide="moon"></i><i data-lucide="sun"></i>
+        </button>
+      </div>
+    </div>
+  </header>
 
   <!-- Hero Section -->
   <section class="hero hero-wanderer">
@@ -111,145 +141,53 @@
   </section>
 
   <!-- Quote Section -->
-  <section class="dark-section quote-section">
-    <div class="container">
-      <blockquote class="hero-quote" data-animate="fade-up">
-        <svg class="hero-quote-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M14 28c-3.3 0-6-2.7-6-6 0-6.6 5.4-12 12-12v4c-4.4 0-8 3.6-8 8h2c3.3 0 6 2.7 6 6s-2.7 6-6 6zm20 0c-3.3 0-6-2.7-6-6 0-6.6 5.4-12 12-12v4c-4.4 0-8 3.6-8 8h2c3.3 0 6 2.7 6 6s-2.7 6-6 6z" fill="currentColor"/>
-        </svg>
-        <p class="hero-quote-text">The best way to predict the future is to build it — one experiment at a time.</p>
-        <cite class="hero-quote-cite">— the lab philosophy</cite>
-      </blockquote>
-    </div>
-  </section>
+  <!-- Everything below the collage is the editorial frame -->
+  <div class="editorial">
+    <div class="editorial-frame">
 
-  <!-- Latest Articles (Dark Card Grid) -->
-  <section class="dark-section">
-    <div class="container">
-      <div class="section-header dark-section-header" data-animate="fade-up">
-        <div>
-          <p class="section-label">Notes & Findings</p>
-          <h2 class="section-title">Latest Articles</h2>
-        </div>
-        <a href="/blog/" class="view-all-link">
-          View all <i data-lucide="arrow-right"></i>
-        </a>
-      </div>
-      <div class="dark-card-grid cols-featured" data-stagger>
-        <article class="dark-card" data-animate="fade-up">
-          <div class="dark-card-image" style="background: linear-gradient(135deg, #FF6B6B, #FFE66D);"></div>
-          <h3 class="dark-card-title">Deploying High-Availability PostgreSQL on AKS with Streaming Replicas</h3>
-          <p class="dark-card-desc mono">A production-grade walkthrough of running PostgreSQL with streaming replication on Azure Kubernetes Service.</p>
-          <div class="dark-card-tags">
-            <span class="dark-card-tag">DevOps</span>
-            <span class="dark-card-tag">Kubernetes</span>
-          </div>
-          <a href="/blog/post.html?slug=deploying-high-availability-postgresql-on-aks-with-streaming-replicas" class="dark-card-link">Read article</a>
-        </article>
-        <article class="dark-card" data-animate="fade-up">
-          <div class="dark-card-image" style="background: linear-gradient(135deg, #4ECDC4, #44E5B5);"></div>
-          <h3 class="dark-card-title">Everything I Learned About Event-Driven Architecture</h3>
-          <p class="dark-card-desc mono">Lessons from building event-driven systems — patterns, pitfalls, and practical advice.</p>
-          <div class="dark-card-tags">
-            <span class="dark-card-tag">Architecture</span>
-            <span class="dark-card-tag">Systems</span>
-          </div>
-          <a href="/blog/post.html?slug=everything-i-learned-about-event-driven-architecture" class="dark-card-link">Read article</a>
-        </article>
-      </div>
-    </div>
-  </section>
+      <section class="editorial-quote editorial-rule" aria-label="Lab philosophy">
+        <blockquote>
+          <p>The best way to predict the future is to build it — one experiment at a time.</p>
+          <cite>the lab philosophy</cite>
+        </blockquote>
+      </section>
 
-  <!-- Tutorials (Dark Card Grid) -->
-  <section class="dark-section">
-    <div class="container">
-      <div class="section-header dark-section-header" data-animate="fade-up">
-        <div>
-          <p class="section-label">From the Lab Notebook</p>
-          <h2 class="section-title">Tutorials</h2>
+      <section class="feed-section" aria-labelledby="home-posts-title">
+        <div class="feed-section-head editorial-rule">
+          <h2 id="home-posts-title">Latest articles</h2>
+          <a class="feed-section-link" href="/blog/">All posts <i data-lucide="arrow-right"></i></a>
         </div>
-        <a href="/tutorials/" class="view-all-link">
-          View all <i data-lucide="arrow-right"></i>
-        </a>
-      </div>
-      <div class="dark-card-grid cols-featured" data-stagger>
-        <article class="dark-card" data-animate="fade-up">
-          <div class="dark-card-image" style="background: linear-gradient(135deg, #7C3AED, #A78BFA);"></div>
-          <h3 class="dark-card-title">Getting Started with NumPy</h3>
-          <p class="dark-card-desc mono">A beginner-friendly introduction to NumPy arrays, operations, and scientific computing fundamentals.</p>
-          <div class="dark-card-tags">
-            <span class="dark-card-tag">Python</span>
-            <span class="dark-card-tag">NumPy</span>
-            <span class="dark-card-tag">Beginner</span>
-          </div>
-          <a href="/tutorials/view.html?nb=getting-started-with-numpy" class="dark-card-link">Open tutorial</a>
-        </article>
-        <article class="dark-card" data-animate="fade-up">
-          <div class="dark-card-image" style="background: linear-gradient(135deg, #F59E0B, #FBBF24);"></div>
-          <h3 class="dark-card-title">Modeling With NMF And SVD</h3>
-          <p class="dark-card-desc mono">Explore matrix factorization techniques for dimensionality reduction and topic modeling.</p>
-          <div class="dark-card-tags">
-            <span class="dark-card-tag">Linear Algebra</span>
-            <span class="dark-card-tag">ML</span>
-          </div>
-          <a href="/tutorials/view.html?nb=Modeling-with-NMF-and-SVD" class="dark-card-link">Open tutorial</a>
-        </article>
-      </div>
-    </div>
-  </section>
+        <div id="home-posts"></div>
+      </section>
 
-  <!-- Recent Work (Dark Card Grid) -->
-  <section class="dark-section">
-    <div class="container">
-      <div class="section-header dark-section-header" data-animate="fade-up">
-        <div>
-          <p class="section-label">Experiments & Projects</p>
-          <h2 class="section-title">Recent Work</h2>
+      <section class="feed-section" aria-labelledby="home-tutorials-title">
+        <div class="feed-section-head editorial-rule">
+          <h2 id="home-tutorials-title">Tutorials</h2>
+          <a class="feed-section-link" href="/tutorials/">All notebooks <i data-lucide="arrow-right"></i></a>
         </div>
-        <a href="/projects/" class="view-all-link">
-          View all <i data-lucide="arrow-right"></i>
-        </a>
-      </div>
-      <div class="dark-card-grid cols-featured" data-stagger>
-        <article class="dark-card" data-animate="fade-up">
-          <div class="dark-card-image" style="background: linear-gradient(135deg, #EC4899, #F472B6);"></div>
-          <h3 class="dark-card-title">Neural Style Transfer Engine</h3>
-          <p class="dark-card-desc mono">A real-time style transfer system using deep neural networks and GPU acceleration.</p>
-          <div class="dark-card-tags">
-            <span class="dark-card-tag">PyTorch</span>
-            <span class="dark-card-tag">CUDA</span>
-            <span class="dark-card-tag">Real-time</span>
-          </div>
-          <a href="/projects/" class="dark-card-link">View project</a>
-        </article>
-        <article class="dark-card" data-animate="fade-up">
-          <div class="dark-card-image" style="background: linear-gradient(135deg, #3B82F6, #60A5FA);"></div>
-          <h3 class="dark-card-title">Interactive Data Viz Toolkit</h3>
-          <p class="dark-card-desc mono">A WebGL-powered toolkit for creating beautiful, interactive data visualizations.</p>
-          <div class="dark-card-tags">
-            <span class="dark-card-tag">Three.js</span>
-            <span class="dark-card-tag">D3.js</span>
-            <span class="dark-card-tag">WebGL</span>
-          </div>
-          <a href="/projects/" class="dark-card-link">View project</a>
-        </article>
-      </div>
-    </div>
-  </section>
+        <div id="home-tutorials"></div>
+      </section>
 
-  <!-- CTA Section -->
-  <section class="dark-section cta-section">
-    <div class="container">
-      <div class="cta-content" data-animate="fade-up">
-        <h2 class="cta-heading">Want to collaborate?</h2>
-        <p class="cta-subtitle">Always open to interesting conversations about AI, machine learning, and creative technology.</p>
-        <div class="cta-buttons">
-          <a href="mailto:shushank.brain@gmail.com" class="btn btn-accent">Get in Touch</a>
-          <a href="https://github.com/shushankai" target="_blank" rel="noopener" class="btn btn-outline-dark">GitHub</a>
+      <section class="feed-section" aria-labelledby="home-projects-title">
+        <div class="feed-section-head editorial-rule">
+          <h2 id="home-projects-title">Recent work</h2>
+          <a class="feed-section-link" href="/projects/">All projects <i data-lucide="arrow-right"></i></a>
         </div>
-      </div>
+        <div id="home-projects"></div>
+      </section>
+
+      <section class="editorial-cta" aria-labelledby="home-cta-title">
+        <h2 id="home-cta-title">Want to collaborate?</h2>
+        <p>Always open to conversations about AI, machine learning, and creative technology.</p>
+        <div class="editorial-pills">
+          <a class="editorial-pill" href="mailto:shushank.brain@gmail.com">Email me</a>
+          <a class="editorial-pill" href="https://github.com/shushankai" target="_blank" rel="noopener">GitHub</a>
+          <a class="editorial-pill" href="https://www.linkedin.com/in/shushank-singh-251943201" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </section>
+
     </div>
-  </section>
+  </div>
 
   <!-- Footer -->
   <footer class="footer">
@@ -320,5 +258,6 @@
   }
   </script>
   <script type="module" src="/src/js/main.js"></script>
+  <script type="module" src="/src/js/home-feed.js"></script>
 </body>
 </html>

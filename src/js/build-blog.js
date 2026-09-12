@@ -1,272 +1,208 @@
 /**
- * @file Blog Build Script — fetches Substack RSS feed and generates rendered post JSON.
- * @description Reads from the configured Substack RSS URL, parses each <item>,
- * extracts metadata (title, slug, date, tags, cover image), sanitizes HTML content
- * with DOMPurify, and writes individual post JSON files to blog/_rendered/ plus
- * a combined index to blog/_posts.json.
+ * @file Blog Build Script — renders the posts in blog/posts/ into the JSON the blog pages fetch.
+ * @description Every `blog/posts/<slug>.html` is a frontmatter block followed by an HTML
+ * fragment. The build gives each post stable heading ids with anchor links, wraps every
+ * code block with a copy button and highlights it when it declares a `language-*` class,
+ * sanitizes the result with DOMPurify, and writes it to `public/`.
  *
- * Inputs:  Substack RSS feed (HTTPS)
- * Outputs: blog/_posts.json (index), blog/_rendered/<slug>.json (per-post)
+ * Inputs:  blog/posts/<slug>.html
+ *          ---
+ *          title: Post title                (required)
+ *          description: One-line summary    (plain text)
+ *          date: 2026-01-31                 (YYYY-MM-DD; newest sorts first)
+ *          tags: DevOps, Kubernetes         (comma-separated)
+ *          coverImage: /blog/covers/x.png   (optional; defaults to the first <img>)
+ *          draft: true                      (optional; skips the post)
+ *          ---
+ *          <p>…fragment…</p>
+ * Outputs: public/blog/_posts.json            index, newest first, no content
+ *          public/blog/_rendered/<slug>.json  { meta, content }
  */
 
-import { writeFileSync, mkdirSync, existsSync } from 'fs';
-import { join } from 'path';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'fs';
+import { join, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import https from 'https';
 import { JSDOM } from 'jsdom';
 import createDOMPurify from 'dompurify';
+import hljs from 'highlight.js';
 
-// DOMPurify needs a DOM window in Node.js — create one via jsdom
-const window = new JSDOM('').window;
-const DOMPurify = createDOMPurify(window);
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = join(__dirname, '..', '..');
-
-const SUBSTACK_FEED_URL = 'https://shushankrecentendeavors.substack.com/feed';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const POSTS_DIR = join(ROOT, 'blog', 'posts');
 const OUTPUT_INDEX = join(ROOT, 'public', 'blog', '_posts.json');
 const OUTPUT_RENDERED = join(ROOT, 'public', 'blog', '_rendered');
 
-// Ensure output directory exists
-if (!existsSync(OUTPUT_RENDERED)) {
-  mkdirSync(OUTPUT_RENDERED, { recursive: true });
-}
+const WORDS_PER_MINUTE = 230;
+const SLUG_PATTERN = /^[a-z0-9-]+$/;
+
+const DOMPurify = createDOMPurify(new JSDOM('').window);
+
+// Lucide "copy", "check" and "link" glyphs, inlined so posts render with no icon pass.
+const ICON_COPY = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+const ICON_CHECK = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_LINK = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
 /**
- * Fetch URL content via HTTPS with redirect support.
- * @param {string} url - The URL to fetch.
- * @returns {Promise<string>} The response body as a string.
+ * Split a post file into its frontmatter fields and HTML body.
+ * @param {string} source - Full file contents.
+ * @returns {{ fields: Record<string, string>, body: string }}
  */
-function fetchURL(url) {
-  return new Promise((resolve, reject) => {
-    const req = https.get(url, { headers: { 'User-Agent': 'sushi-lab-blog-builder/1.0' } }, (res) => {
-      // Follow 3xx redirects
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        return fetchURL(res.headers.location).then(resolve).catch(reject);
-      }
-      if (res.statusCode !== 200) {
-        return reject(new Error(`HTTP ${res.statusCode}`));
-      }
-      let data = '';
-      res.on('data', chunk => { data += chunk; });
-      res.on('end', () => resolve(data));
-    });
-    req.on('error', reject);
-    req.setTimeout(15000, () => { req.destroy(); reject(new Error('Timeout')); });
-  });
-}
-
-/**
- * Extract the text content of an XML tag, handling CDATA wrappers and namespaced
- * tags (e.g. content:encoded, dc:creator).
- *
- * Regex pattern: <tagName[attrs]>...content...</tagName>
- * The [^>]* allows for XML attributes on the opening tag.
- * The [\s\S]*? non-greedy match captures content across newlines.
- *
- * @param {string} xml - The XML string to search within.
- * @param {string} tag - The tag name (may include namespace prefix like 'content:encoded').
- * @returns {string} The extracted text, or empty string if not found.
- */
-function extractTag(xml, tag) {
-  // Escape regex special chars in tag name (e.g. the colon in content:encoded)
-  const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = xml.match(new RegExp(`<${escaped}[^>]*>([\\s\\S]*?)</${escaped}>`, 'i'));
-  if (!match) return '';
-  let content = match[1].trim();
-  // Strip CDATA wrappers: <![CDATA[...]]>
-  if (content.startsWith('<![CDATA[')) {
-    content = content.slice(9);
-    if (content.endsWith(']]>')) content = content.slice(0, -3);
+function splitFrontmatter(source) {
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!match) throw new Error('missing frontmatter block');
+  const fields = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const separator = line.indexOf(':');
+    if (separator === -1) continue;
+    fields[line.slice(0, separator).trim()] = line.slice(separator + 1).trim();
   }
-  return content.trim();
+  return { fields, body: match[2] };
 }
 
 /**
- * Extract all <item>...</item> blocks from an RSS XML string.
- * Uses a global regex to find each item element.
- * @param {string} xml - The full RSS XML string.
- * @returns {string[]} Array of inner XML strings for each item.
+ * Turn heading text into a URL-safe id fragment.
+ * @param {string} text
+ * @returns {string}
  */
-function extractItems(xml) {
-  const items = [];
-  const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
-  let match;
-  while ((match = itemRegex.exec(xml)) !== null) {
-    items.push(match[1]);
-  }
-  return items;
-}
-
-/**
- * Generate a URL-safe slug from a title string.
- * @param {string} title - The post title.
- * @returns {string} A lowercase, hyphen-separated slug (max 80 chars).
- */
-function slugify(title) {
-  return title
+function slugify(text) {
+  return text
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
     .slice(0, 80);
 }
 
 /**
- * Estimate reading time from HTML content (based on ~230 words/min).
- * @param {string} html - The HTML content string.
- * @returns {string} Human-readable read time (e.g. "5 min read").
+ * Give every h2/h3 a unique id and a leading anchor link so the TOC and
+ * "copy link to section" both work off the same fragment.
+ * @param {Document} doc
  */
-function estimateReadTime(html) {
-  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  const words = text.split(' ').length;
-  const minutes = Math.max(1, Math.round(words / 230));
-  return `${minutes} min read`;
+function anchorHeadings(doc) {
+  const used = new Set();
+  doc.querySelectorAll('h2, h3').forEach(heading => {
+    const base = slugify(heading.textContent) || 'section';
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    heading.id = id;
+
+    const anchor = doc.createElement('a');
+    anchor.className = 'heading-anchor';
+    anchor.href = `#${id}`;
+    anchor.setAttribute('aria-label', 'Link to this section');
+    anchor.innerHTML = ICON_LINK;
+    heading.prepend(anchor);
+  });
 }
 
 /**
- * Extract the first <img> src from HTML content for use as cover image.
- * @param {string} html - The HTML content string.
- * @returns {string} The image URL, or empty string if none found.
+ * Wrap each <pre> in a .code-block with a copy button, and highlight it when the
+ * <code> declares a `language-*` class highlight.js knows.
+ * @param {Document} doc
  */
-function extractCoverImage(html) {
-  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
-  return match ? match[1] : '';
+function decorateCodeBlocks(doc) {
+  doc.querySelectorAll('pre').forEach(pre => {
+    let code = pre.querySelector('code');
+    if (!code) {
+      code = doc.createElement('code');
+      code.textContent = pre.textContent;
+      pre.textContent = '';
+      pre.appendChild(code);
+    }
+    // Some editors export <code><code>…</code></code>; keep the innermost.
+    while (code.children.length === 1 && code.firstElementChild.tagName === 'CODE') {
+      code.innerHTML = code.firstElementChild.innerHTML;
+    }
+
+    const language = (code.className.match(/language-([\w+#-]+)/) || [])[1];
+    if (language && hljs.getLanguage(language)) {
+      code.innerHTML = hljs.highlight(code.textContent, { language }).value;
+      code.classList.add('hljs');
+    }
+
+    const block = doc.createElement('div');
+    block.className = 'code-block';
+    if (language) block.dataset.lang = language;
+    block.innerHTML =
+      `<button type="button" class="code-copy-btn" aria-label="Copy code" data-copied-html="${ICON_CHECK.replace(/"/g, '&quot;')}">${ICON_COPY}</button>`;
+    pre.replaceWith(block);
+    block.appendChild(pre);
+  });
 }
 
 /**
- * Parse a single RSS <item> XML block into a structured post object.
- * Sanitizes the HTML content with DOMPurify to prevent stored XSS.
- * @param {string} itemXml - The inner XML of one <item> element.
- * @returns {object} Parsed post with slug, title, content (sanitized), etc.
+ * Estimate reading time from the visible text.
+ * @param {string} text
+ * @returns {string} e.g. "12 min read"
  */
-function parseItem(itemXml) {
-  const title = extractTag(itemXml, 'title');
-  const link = extractTag(itemXml, 'link');
-  const pubDate = extractTag(itemXml, 'pubDate');
-  const description = extractTag(itemXml, 'description');
-  const rawContent = extractTag(itemXml, 'content:encoded');
-  const creator = extractTag(itemXml, 'dc:creator');
+function estimateReadTime(text) {
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return `${Math.max(1, Math.round(words / WORDS_PER_MINUTE))} min read`;
+}
 
-  // Sanitize HTML content from Substack to strip dangerous tags/attributes
-  const content = DOMPurify.sanitize(rawContent, {
+/**
+ * Render one post file into its index entry and full content.
+ * @param {string} filePath
+ * @returns {{ meta: object, content: string } | null} null for drafts.
+ */
+function renderPost(filePath) {
+  const slug = basename(filePath, '.html');
+  if (!SLUG_PATTERN.test(slug)) throw new Error(`file name must match ${SLUG_PATTERN}`);
+
+  const { fields, body } = splitFrontmatter(readFileSync(filePath, 'utf-8'));
+  if (fields.draft === 'true') return null;
+  if (!fields.title) throw new Error('frontmatter needs a title');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.date || '')) throw new Error('frontmatter needs date: YYYY-MM-DD');
+
+  const doc = new JSDOM(`<body>${body}</body>`).window.document;
+  anchorHeadings(doc);
+  decorateCodeBlocks(doc);
+
+  const content = DOMPurify.sanitize(doc.body.innerHTML, {
     ADD_TAGS: ['iframe'],
     ADD_ATTR: ['target', 'allow', 'allowfullscreen', 'frameborder'],
   });
 
-  // Extract categories/tags from <category> elements (may have CDATA wrappers)
-  const tags = [];
-  const catRegex = /<category[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/category>/gi;
-  let catMatch;
-  while ((catMatch = catRegex.exec(itemXml)) !== null) {
-    const tag = catMatch[1].trim();
-    if (tag) tags.push(tag);
-  }
-
-  // Extract enclosure URL (RSS cover image), fall back to first <img> in content
-  const enclosureMatch = itemXml.match(/<enclosure[^>]+url=["']([^"']+)["']/i);
-  const coverImage = enclosureMatch ? enclosureMatch[1] : extractCoverImage(content);
-
-  const slug = slugify(title);
-  const date = pubDate ? new Date(pubDate).toISOString().split('T')[0] : '';
-  const readTime = content ? estimateReadTime(content) : '';
-
-  return {
+  const firstImage = doc.querySelector('img');
+  const meta = {
     slug,
-    title,
-    description,
-    date,
-    link,
-    creator: creator || 'Shushank Singh',
-    tags,
-    readTime,
-    coverImage,
-    content
+    title: fields.title,
+    description: fields.description || '',
+    date: fields.date,
+    tags: (fields.tags || '').split(',').map(t => t.trim()).filter(Boolean),
+    readTime: estimateReadTime(doc.body.textContent),
+    coverImage: fields.coverImage || (firstImage ? firstImage.getAttribute('src') : ''),
   };
+  return { meta, content };
 }
 
-/**
- * Main build function — fetches RSS, parses posts, writes output files.
- */
-async function build() {
-  console.log(`Fetching Substack RSS: ${SUBSTACK_FEED_URL}`);
+function build() {
+  rmSync(OUTPUT_RENDERED, { recursive: true, force: true });
+  mkdirSync(OUTPUT_RENDERED, { recursive: true });
 
-  let xml;
-  try {
-    xml = await fetchURL(SUBSTACK_FEED_URL);
-  } catch (err) {
-    console.warn(`  Could not fetch RSS feed: ${err.message}`);
-    if (existsSync(OUTPUT_INDEX)) {
-      console.log('  Keeping existing _posts.json (fetch failed, using cached data).');
-    } else {
-      console.log('  Writing empty index.');
-      writeFileSync(OUTPUT_INDEX, '[]');
-    }
-    return;
-  }
-
-  const items = extractItems(xml);
-  console.log(`  Found ${items.length} post(s) in feed.`);
-
-  if (items.length === 0) {
-    writeFileSync(OUTPUT_INDEX, '[]');
-    console.log('  No posts found. Empty index written.');
-    return;
-  }
+  const files = readdirSync(POSTS_DIR).filter(f => f.endsWith('.html')).sort();
+  console.log(`Rendering ${files.length} post file(s) from blog/posts/`);
 
   const index = [];
-
-  for (const itemXml of items) {
+  for (const file of files) {
     try {
-      const post = parseItem(itemXml);
-      if (!post.title || !post.slug) continue;
-
-      // Write rendered post JSON
-      writeFileSync(
-        join(OUTPUT_RENDERED, `${post.slug}.json`),
-        JSON.stringify({
-          meta: {
-            slug: post.slug,
-            title: post.title,
-            description: post.description,
-            date: post.date,
-            link: post.link,
-            creator: post.creator,
-            tags: post.tags,
-            readTime: post.readTime,
-            coverImage: post.coverImage
-          },
-          content: post.content
-        }, null, 2)
-      );
-
-      // Add to index (without full content)
-      index.push({
-        slug: post.slug,
-        title: post.title,
-        description: post.description,
-        date: post.date,
-        link: post.link,
-        creator: post.creator,
-        tags: post.tags,
-        readTime: post.readTime,
-        coverImage: post.coverImage
-      });
-
-      console.log(`  Processed: ${post.title} -> ${post.slug}`);
+      const post = renderPost(join(POSTS_DIR, file));
+      if (!post) {
+        console.log(`  Skipped draft: ${file}`);
+        continue;
+      }
+      writeFileSync(join(OUTPUT_RENDERED, `${post.meta.slug}.json`), JSON.stringify(post, null, 2));
+      index.push(post.meta);
+      console.log(`  Rendered: ${post.meta.title} (${post.meta.readTime})`);
     } catch (err) {
-      console.error(`  Error processing item:`, err.message);
+      console.error(`  Error in ${file}: ${err.message}`);
     }
   }
 
-  // Sort newest first
-  index.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
+  index.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
   writeFileSync(OUTPUT_INDEX, JSON.stringify(index, null, 2));
-  console.log(`\nBlog build complete: ${index.length} post(s) processed.`);
+  console.log(`\nBlog build complete: ${index.length} post(s).`);
 }
 
 build();

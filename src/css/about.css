@@ -1,64 +1,15 @@
-/* ========== DARK PAGE BACKGROUND ========== */
-/* Dark floor now lives in base.css; .about-hero only marks the page. */
-/* ========== ABOUT HERO ========== */
-.about-hero {
-  padding: var(--space-20) 0;
-  min-height: 520px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  background: var(--color-bg-white);
-  text-align: center;
-  position: relative;
-}
+/* ==========================================================================
+   About page — the sections only this page has. Masthead, art and interest
+   rows and the philosophy grid reuse editorial.css components.
+   ========================================================================== */
 
-.about-hero .hero-bio-area {
-  position: relative;
-  display: inline-block;
-  text-align: left;
-  padding-left: 82px;
-  margin-top: var(--space-6);
-  margin-bottom: var(--space-8);
-}
-
-.about-hero .hero-bio-area .section-description {
-  max-width: 600px;
-  margin-bottom: var(--space-3);
-  color: var(--color-text-primary);
-  font-size: var(--text-base);
-  line-height: 1.8;
-}
-
-.about-connector {
-  position: absolute;
-  left: 0;
-  top: -36px;
-  width: 70px;
-  height: calc(36px + 0.9em);
-  border-left: 2px solid rgba(var(--surface-ink-rgb), 0.45);
-  border-bottom: 2px solid rgba(var(--surface-ink-rgb), 0.45);
-}
-
-
-/* ========== RAINBOW DIVIDER ========== */
-.rainbow-divider {
-  height: 3px;
-  background: var(--gradient-rainbow);
-  border-radius: var(--radius-full);
-  opacity: 0.5;
-}
-
-/* ========== BACKGROUND SECTION ========== */
 /* ========== CAREER ARC ========== */
-.career-arc-section {
-  padding: var(--space-24) 0;
-}
-
 .career-arc-layout {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: var(--space-16);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 48px;
   align-items: stretch;
+  padding: 48px var(--editorial-gutter) 64px;
 }
 
 .career-arc-visual {
@@ -69,371 +20,62 @@
 
 .dna-canvas-container {
   width: 100%;
-  min-height: 300px;
-}
-
-.career-arc-title {
-  font-size: clamp(2.2rem, 5vw, 3.5rem);
-  font-weight: 700;
-  color: var(--text-on-surface);
-  line-height: 1.2;
-  margin-bottom: var(--space-6);
-}
-
-.career-arc-bio {
-  position: relative;
-  padding-left: 82px;
-}
-
-.career-arc-connector {
-  position: absolute;
-  left: 4px;
-  top: -36px;
-  width: 70px;
-  height: calc(36px + 0.9em);
-  border-left: 2px solid rgba(var(--surface-ink-rgb), 0.25);
-  border-bottom: 2px solid rgba(var(--surface-ink-rgb), 0.25);
+  min-height: 360px;
 }
 
 .career-arc-bio p {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--text-on-surface-muted);
-  line-height: 1.8;
-  margin-bottom: var(--space-5);
+  font-size: 16px;
+  line-height: 28px;
+  color: var(--editorial-body);
+  margin-bottom: 20px;
 }
 
 .career-arc-bio p:last-child {
   margin-bottom: 0;
 }
 
-
-/* ========== ART INSPIRATIONS ========== */
-.art-section {
-  padding: var(--space-24) 0;
-}
-
-.art-section .section-label {
-  color: var(--color-accent);
-}
-
-.art-section .section-title {
-  color: var(--text-on-surface);
-}
-
-.art-section .section-header {
-  margin-bottom: var(--space-12);
-}
-
-.art-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-8);
-}
-
-.art-card {
-  background: transparent;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  transition: all var(--transition-base);
-}
-
-.art-card:hover {
-  background: var(--surface-raised);
-  transform: translateY(-2px);
-}
-
-.art-card-image {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: linear-gradient(135deg, #e0e0e0, #d0d0d0);
-  position: relative;
-  overflow: hidden;
-}
-
-.art-card-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.art-card-body {
-  padding: var(--space-6);
-}
-
-.art-card-tags {
-  display: flex;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.art-card-title {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--text-on-surface);
-  margin-bottom: var(--space-1);
-}
-
-.art-card-artist {
-  font-size: var(--text-sm);
-  color: var(--text-on-surface-muted);
-  margin-bottom: var(--space-3);
-}
-
-.art-card-desc {
-  font-size: var(--text-sm);
-  color: var(--text-on-surface-muted);
-  line-height: 1.6;
-}
-
-/* Dark-friendly tag overrides for about page */
-.art-card .tag-default {
-  background: rgba(var(--surface-ink-rgb), 0.08);
-  color: var(--text-on-surface-muted);
-}
-
-.art-card .tag-accent {
-  background: rgba(255, 107, 107, 0.12);
-  color: var(--color-accent);
-}
-
-.art-card .tag-green {
-  background: rgba(5, 150, 105, 0.12);
-  color: var(--color-green-alt);
-}
-
-.art-card .tag-purple {
-  background: rgba(124, 58, 237, 0.12);
-  color: var(--color-purple);
-}
-
-/* ========== CURRENT INTERESTS ========== */
-.interests-section {
-  background: transparent;
-  padding: var(--space-24) 0;
-}
-
-.interests-section .section-label {
-  color: var(--color-accent);
-}
-
-.interests-section .section-title {
-  color: var(--text-on-surface);
-}
-
-.interests-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-8);
-}
-
-.interest-card {
-  background: transparent;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8);
-  transition: all var(--transition-base);
-}
-
-.interest-card:hover {
-  background: var(--surface-raised);
-  transform: translateY(-2px);
-}
-
-.interest-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--space-5);
-}
-
-.interest-icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.interest-icon.coral {
-  background: rgba(255, 107, 107, 0.12);
-  color: var(--color-accent);
-}
-
-.interest-icon.green {
-  background: rgba(5, 150, 105, 0.12);
-  color: var(--color-green-alt);
-}
-
-.interest-icon.purple {
-  background: rgba(124, 58, 237, 0.12);
-  color: var(--color-purple);
-}
-
-.interest-title {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--text-on-surface);
-  margin-bottom: var(--space-3);
-}
-
-.interest-desc {
-  font-size: var(--text-sm);
-  color: var(--text-on-surface-muted);
-  line-height: 1.6;
-}
-
-/* ========== LEARNING PHILOSOPHY ========== */
-.philosophy-section {
-  padding: var(--space-24) 0;
-}
-
-.philosophy-section .section-label {
-  color: var(--color-accent);
-}
-
-.philosophy-section .section-title {
-  color: var(--text-on-surface);
-}
-
-.philosophy-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-16);
-  align-items: start;
-}
-
-/* Quote (homepage-style) */
-.about-quote {
-  text-align: center;
-  margin-bottom: var(--space-12);
-}
-
-.about-quote-mark {
-  width: 48px;
-  height: 48px;
-  color: var(--color-accent);
-  margin: 0 auto var(--space-4);
-  display: block;
-  opacity: 0.8;
-}
-
-.about-quote-text {
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-weight: 700;
-  color: var(--text-on-surface);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  margin-bottom: var(--space-4);
-}
-
-.about-quote-cite {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  font-style: normal;
-  color: var(--text-on-surface-muted);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.philosophy-text {
-  font-size: var(--text-base);
-  color: var(--text-on-surface-muted);
-  line-height: 1.8;
-  margin-bottom: var(--space-6);
-}
-
-.philosophy-principles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.principle {
-  display: flex;
-  gap: var(--space-5);
-}
-
-.principle-number {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full);
-  background: var(--gradient-accent);
-  color: white;
-  font-weight: 700;
-  font-size: var(--text-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: transform var(--transition-fast);
-}
-
-.principle:hover .principle-number {
-  transform: scale(1.1);
-}
-
-.principle-content h4 {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--text-on-surface);
-  margin-bottom: var(--space-2);
-}
-
-.principle-content p {
-  font-size: var(--text-sm);
-  color: var(--text-on-surface-muted);
-  line-height: 1.6;
-}
-
 /* ========== TECH STACK MARQUEE ========== */
 .stack-section {
-  background: var(--surface);
-  padding: var(--space-12) 0 var(--space-16);
-  overflow: hidden;
-  border-top: 1px solid rgba(var(--surface-ink-rgb), 0.15);
-  border-bottom: 1px solid rgba(var(--surface-ink-rgb), 0.15);
+  padding-bottom: 48px;
 }
 
+/* The marquee clips its own overflow so the section's bleeding rule survives */
 .stack-marquee {
+  overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  margin-bottom: var(--space-10);
+  margin-top: 32px;
 }
 
 .stack-track {
   display: flex;
   width: max-content;
-  gap: var(--space-16);
+  gap: 48px;
   animation: stack-scroll 35s linear infinite;
 }
 
 .stack-item {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: rgba(var(--surface-ink-rgb), 0.35);
+  gap: 10px;
+  font-family: var(--editorial-font-mono);
+  font-size: 14px;
+  color: var(--editorial-muted);
   white-space: nowrap;
-  letter-spacing: 0.02em;
   flex-shrink: 0;
 }
 
+/* The icon set is served white; ink it for the light page, leave it in the dark one */
 .stack-icon {
   display: block;
-  opacity: 0.35;
+  width: 24px;
+  height: 24px;
+  opacity: 0.6;
+  filter: invert(1);
 }
 
-.stack-title {
-  font-family: var(--font-body);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  color: var(--text-on-surface);
-  text-align: center;
-  letter-spacing: -0.01em;
+:root[data-theme="dark"] .stack-icon {
+  filter: none;
 }
 
 @keyframes stack-scroll {
@@ -445,13 +87,8 @@
   animation-play-state: paused;
 }
 
-.stack-marquee-reverse:hover .stack-track-reverse {
-  animation-play-state: paused;
-}
-
 .stack-marquee-reverse {
-  margin-top: var(--space-10);
-  margin-bottom: 0;
+  margin-top: 24px;
 }
 
 .stack-track-reverse {
@@ -463,146 +100,96 @@
   100% { transform: translateX(0); }
 }
 
-/* ========== RESPONSIVE: ABOUT ========== */
+/* ========== LEARNING PHILOSOPHY ========== */
+.philosophy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+  padding: 40px var(--editorial-gutter) 72px;
+}
 
+.philosophy-lead > p {
+  font-size: 16px;
+  line-height: 28px;
+  color: var(--editorial-body);
+  margin-top: 20px;
+}
+
+.philosophy-lead .editorial-quote {
+  margin-bottom: 32px;
+}
+
+.principles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.principle {
+  position: relative;
+  padding: 20px 0;
+}
+
+/* The dashed rule above each principle, drawn as the world's gradient dash */
+.principle::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--dash-h) left top / 100% 1px no-repeat;
+}
+
+.principle:last-child {
+  padding-bottom: 0;
+}
+
+.principle h3 {
+  font-family: var(--editorial-font-display);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--editorial-ink);
+  margin-bottom: 8px;
+}
+
+.principle p {
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--editorial-body);
+}
+
+/* ========== RESPONSIVE: ABOUT ========== */
 @media (max-width: 1200px) {
   .career-arc-layout {
-    gap: var(--space-8);
-  }
-
-  .art-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-6);
-  }
-
-  .interests-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-6);
-  }
-
-  .philosophy-grid {
-    gap: var(--space-8);
+    gap: 32px;
   }
 }
 
 @media (max-width: 768px) {
-  .about-hero-title {
-    font-size: clamp(2rem, 8vw, 2.8rem);
-  }
-
-  .art-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-6);
-  }
-
-
-  .interests-grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
-  }
-
+  .career-arc-layout,
   .philosophy-grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
-  }
-
-  .philosophy-quote blockquote {
-    font-size: var(--text-lg);
-  }
-
-  .career-arc-layout {
-    grid-template-columns: 1fr;
-    gap: var(--space-10);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-left: 24px;
+    padding-right: 24px;
   }
 
   .career-arc-visual {
-    order: -1;
+    order: 2;
   }
 
   .dna-canvas-container {
-    min-height: 350px;
-  }
-
-  .career-arc-bio {
-    padding-left: 0;
-  }
-
-  .career-arc-connector {
-    display: none;
-  }
-
-  .about-hero .hero-bio-area {
-    padding-left: 0;
-  }
-
-  .about-connector {
-    display: none;
-  }
-
-  .stack-item {
-    font-size: var(--text-base);
-    gap: var(--space-2);
-  }
-
-  .stack-icon {
-    width: 24px;
-    height: 24px;
+    min-height: 240px;
   }
 
   .stack-track {
-    gap: var(--space-10);
+    gap: 32px;
   }
 }
 
-@media (max-width: 480px) {
-  .about-hero {
-    padding: var(--space-8) 0;
-    min-height: auto;
-  }
-
-  .art-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .art-card-body {
-    padding: var(--space-4);
-  }
-
-  .about-social-row {
-    flex-wrap: wrap;
-  }
-
-  .interest-card {
-    padding: var(--space-6);
-  }
-
-  .stack-marquee {
-    -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-  }
-
-  .stack-item {
-    font-size: var(--text-sm);
-  }
-
-  .stack-icon {
-    width: 20px;
-    height: 20px;
-  }
-
-  .stack-track {
-    gap: var(--space-8);
-  }
-
-  .stack-title {
-    font-size: var(--text-lg);
-  }
-
-  .philosophy-grid {
-    gap: var(--space-6);
-  }
-
-  .career-arc-bio p {
-    font-size: var(--text-xs);
+@media (prefers-reduced-motion: reduce) {
+  .stack-track,
+  .stack-track-reverse {
+    animation: none;
   }
 }

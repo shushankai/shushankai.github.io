@@ -3,13 +3,18 @@ body {
   font-size: var(--text-base);
   color: var(--color-text-primary);
   background-color: var(--surface);
-  overflow-x: hidden; /* Prevent horizontal scroll from 100vw elements */
+  /* `clip`, not `hidden`: html already clips the viewport, and a second
+     `hidden` here would make body a scroll container, which silently disables
+     every position: sticky element on the page (TOC rails, share rails). */
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
   color: var(--color-text-heading);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 h1 { font-size: var(--text-5xl); }
@@ -35,70 +40,4 @@ code, pre {
 
 .section {
   padding: var(--space-24) 0;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-12);
-}
-
-.section-label {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: var(--space-4);
-}
-
-.section-title {
-  font-size: var(--text-4xl);
-  font-weight: 700;
-  color: var(--color-text-heading);
-}
-
-.section-description {
-  font-size: var(--text-lg);
-  color: var(--color-text-secondary);
-  max-width: 600px;
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
-.gradient-text {
-  background: var(--gradient-accent);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.mono {
-  font-family: var(--font-mono);
-}
-
-.view-all-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-accent);
-  transition: gap var(--transition-base);
-}
-
-.view-all-link:hover {
-  gap: var(--space-3);
-}
-
-.view-all-link svg {
-  width: 16px;
-  height: 16px;
-  transition: transform var(--transition-fast);
-}
-
-.view-all-link:hover svg {
-  transform: translateX(3px);
 }

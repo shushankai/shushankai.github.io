@@ -311,7 +311,7 @@ export function initFooterWatermark() {
     canvas.remove();
   });
 
-  // Metrics are wrong until Space Mono actually lands.
+  // Metrics are wrong until the mono webfont actually lands.
   const ready = document.fonts ? document.fonts.ready : Promise.resolve();
   ready.then(() => {
     measure();

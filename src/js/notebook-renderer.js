@@ -1,13 +1,16 @@
 /**
  * @file Notebook Renderer — client-side Jupyter notebook cell renderer.
  * @description Fetches pre-processed notebook JSON from tutorials/_rendered/,
- * renders markdown and code cells with syntax highlighting, builds a TOC,
- * and handles code-copy functionality via event delegation.
+ * renders markdown and code cells with syntax highlighting into the editorial
+ * post shell (tutorials/view.html), builds the "On this page" outline and the
+ * "More tutorials" row. Code copy is main.js's delegated handler.
  * HTML outputs are sanitized with DOMPurify before insertion.
  * @module notebook-renderer
  */
 
 import DOMPurify from 'dompurify';
+import { esc, formatDate, tutorialCard } from './feed.js';
+import { initTocHighlight, initSmoothScroll, markScriptedScroll } from './scroll-effects.js';
 
 // ---- Lightweight Markdown Parser ----
 
@@ -182,17 +185,14 @@ function renderCell(cell, index) {
       }).join('');
     }
 
-    // Use data-action attribute instead of inline onclick for CSP compliance
+    // Copy runs through main.js's delegated [data-action="copy-code"] handler.
     return `
       <div class="nb-cell nb-cell-code">
         <div class="code-block${noOutputClass}">
-          <div class="code-block-header">
-            <span class="code-block-lang">python</span>
-            <button class="code-copy-btn" data-action="copy-code">
-              <i data-lucide="copy"></i> Copy
-            </button>
-          </div>
-          <span class="nb-cell-number">[${execNum}]</span>
+          <span class="nb-cell-number" aria-label="Execution ${execNum}">[${execNum}]</span>
+          <button type="button" class="code-copy-btn" data-action="copy-code" aria-label="Copy code" data-copied-html='<i data-lucide="check"></i>'>
+            <i data-lucide="copy"></i>
+          </button>
           <pre><code>${renderCodeSource(cell.source)}</code></pre>
         </div>
         ${outputHtml}
@@ -201,49 +201,6 @@ function renderCell(cell, index) {
 
   return '';
 }
-
-/**
- * Copy code to clipboard with fallback for older browsers.
- * @param {HTMLElement} btn - The copy button that was clicked.
- */
-function handleCopyCode(btn) {
-  const code = btn.closest('.code-block')?.querySelector('code');
-  if (!code) return;
-  const text = code.textContent;
-
-  const onSuccess = () => {
-    const original = btn.innerHTML;
-    btn.innerHTML = '<i data-lucide="check"></i> Copied!';
-    if (window.__lucideInit) window.__lucideInit();
-    setTimeout(() => {
-      btn.innerHTML = original;
-      if (window.__lucideInit) window.__lucideInit();
-    }, 2000);
-  };
-
-  // Use Clipboard API if available, otherwise fall back to execCommand
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(text).then(onSuccess).catch(() => {});
-  } else {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      document.execCommand('copy');
-      onSuccess();
-    } catch { /* ignore */ }
-    document.body.removeChild(textarea);
-  }
-}
-
-// Set up event delegation for copy buttons (works for dynamically rendered cells)
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-action="copy-code"]');
-  if (btn) handleCopyCode(btn);
-});
 
 // ---- Main ----
 
@@ -266,76 +223,81 @@ async function init() {
     const data = await res.json();
     const { meta, cells } = data;
 
-    // Update page title
     document.title = `${meta.title} - sushi.lab`;
-
-    // Update meta description for SEO
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute('content', meta.description || `${meta.title} - sushi.lab tutorial`);
 
-    // Populate hero
+    // Hero + crumbs
+    const tagPills = (tags) => (tags || []).map(t =>
+      `<a class="editorial-pill" href="/tutorials/?tag=${encodeURIComponent(t)}">${esc(t)}</a>`).join('');
+    document.getElementById('tutorial-date').textContent = formatDate(meta.date);
     document.getElementById('tutorial-title').textContent = meta.title;
-    document.getElementById('tutorial-desc').textContent = meta.description;
-
-    // Tags
-    const tagsEl = document.getElementById('tutorial-tags');
-    const tagColors = ['tag-accent', 'tag-purple', 'tag-green', 'tag-default'];
-    tagsEl.innerHTML = (meta.tags || []).map((tag, i) => {
-      const safeTag = escapeHtml(tag);
-      return `<span class="tag ${tagColors[i % tagColors.length]}">${safeTag}</span>`;
-    }).join('');
-
-    // Meta row
-    const dateStr = meta.date ? new Date(meta.date + 'T00:00:00').toLocaleDateString('en-US', {
-      month: 'long', day: 'numeric', year: 'numeric'
-    }) : '';
-    const diffClass = meta.difficulty ? `difficulty-${meta.difficulty.toLowerCase()}` : '';
-
+    document.getElementById('tutorial-desc').textContent = meta.description || '';
+    document.getElementById('tutorial-crumb-tags').innerHTML = tagPills(meta.tags);
+    document.getElementById('tutorial-tags').innerHTML = tagPills(meta.tags);
+    document.getElementById('tutorial-tags-group').hidden = !(meta.tags || []).length;
     document.getElementById('tutorial-meta').innerHTML = [
-      meta.difficulty ? `<span class="difficulty-badge ${diffClass}">${escapeHtml(meta.difficulty)}</span>` : '',
-      meta.duration ? `<span><i data-lucide="clock"></i> ${escapeHtml(meta.duration)}</span>` : '',
-      dateStr ? `<span><i data-lucide="calendar"></i> ${dateStr}</span>` : '',
-      `<span><i data-lucide="code"></i> ${cells.length} cells</span>`
+      meta.difficulty ? `<span class="editorial-label"><i data-lucide="signal"></i> ${esc(meta.difficulty)}</span>` : '',
+      meta.duration ? `<span class="editorial-label"><i data-lucide="clock"></i> ${esc(meta.duration)}</span>` : '',
+      `<span class="editorial-label"><i data-lucide="code"></i> ${cells.length} cells</span>`,
     ].filter(Boolean).join('');
 
-    // Render cells (DOMPurify sanitizes HTML outputs inside renderCell)
+    // Cells (DOMPurify sanitizes HTML outputs inside renderCell)
     const body = document.getElementById('tutorial-body');
     body.innerHTML = DOMPurify.sanitize(
       cells.map((cell, i) => renderCell(cell, i)).join(''),
-      { ADD_TAGS: ['span'], ADD_ATTR: ['data-action', 'data-lucide', 'class'] }
+      { ADD_TAGS: ['span'], ADD_ATTR: ['data-action', 'data-lucide', 'data-copied-html', 'aria-label', 'class'] }
     );
+    document.getElementById('tutorial-end').hidden = false;
 
-    // Build TOC from h2 headings
-    const tocList = document.getElementById('tutorial-toc-list');
-    const h2s = body.querySelectorAll('.nb-cell-markdown h2');
-    if (h2s.length > 0) {
-      tocList.innerHTML = Array.from(h2s).map((h2, i) => {
-        const id = h2.id || `section-${i}`;
-        h2.id = id;
-        return `<a href="#${id}" class="toc-link${i === 0 ? ' active' : ''}">${escapeHtml(h2.textContent)}</a>`;
+    // Outline from h2/h3, leading emoji stripped so the mono column stays quiet
+    const headings = body.querySelectorAll('.nb-cell-markdown h2, .nb-cell-markdown h3');
+    if (headings.length) {
+      document.getElementById('tutorial-toc-list').innerHTML = Array.from(headings).map((h, i) => {
+        h.id = h.id || `section-${i}`;
+        const label = h.textContent.trim().replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+        const level = h.tagName === 'H3' ? ' toc-link-h3' : '';
+        return `<a href="#${esc(h.id)}" class="toc-link${level}${i === 0 ? ' active' : ''}">${esc(label)}</a>`;
       }).join('');
+      const toggle = document.getElementById('post-toc-toggle');
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.closest('.post-toc').classList.toggle('is-open', open);
+      });
+      initTocHighlight();
+      initSmoothScroll();
     } else {
-      document.getElementById('tutorial-toc').style.display = 'none';
+      document.getElementById('tutorial-toc').hidden = true;
     }
 
-    // Sidebar info (optional element)
-    const infoList = document.getElementById('tutorial-info-list');
-    if (infoList) {
-      infoList.innerHTML = [
-        meta.difficulty ? `<li><i data-lucide="signal"></i> ${escapeHtml(meta.difficulty)}</li>` : '',
-        meta.duration ? `<li><i data-lucide="clock"></i> ${escapeHtml(meta.duration)}</li>` : '',
-        `<li><i data-lucide="code"></i> ${cells.length} cells</li>`,
-        dateStr ? `<li><i data-lucide="calendar"></i> ${dateStr}</li>` : ''
-      ].filter(Boolean).join('');
+    // A hash in the URL is a jump, not an animation
+    if (window.location.hash) {
+      const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      if (target) {
+        markScriptedScroll();
+        target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        window.dispatchEvent(new window.Event('scroll'));
+      }
     }
 
-    // Re-init lucide icons for all new DOM elements
+    // More tutorials: the three most recent others
+    try {
+      const all = await (await fetch('/tutorials/_notebooks.json')).json();
+      const others = all.filter(nb => nb.slug !== slug).slice(0, 3);
+      if (others.length) {
+        document.getElementById('tutorial-more-list').innerHTML = others.map(nb => tutorialCard(nb)).join('');
+        document.getElementById('tutorial-more').hidden = false;
+      }
+    } catch { /* the row stays hidden */ }
+
     if (window.__lucideInit) window.__lucideInit();
 
-  } catch (_err) {
-    document.getElementById('tutorial-title').textContent = 'Tutorial Not Found';
-    document.getElementById('tutorial-desc').textContent = 'The requested tutorial could not be loaded.';
-    document.getElementById('tutorial-body').innerHTML = `<p style="color: var(--color-text-muted);">Could not load this tutorial. <a href="/tutorials/">Return to tutorials listing.</a></p>`;
+  } catch {
+    document.getElementById('tutorial-title').textContent = 'Tutorial not found';
+    document.getElementById('tutorial-desc').textContent = '';
+    document.getElementById('tutorial-toc').hidden = true;
+    document.getElementById('tutorial-body').innerHTML = '<p class="post-status">This notebook could not be loaded. <a href="/tutorials/">Back to all tutorials</a>.</p>';
   }
 }
 

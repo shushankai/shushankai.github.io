@@ -17,53 +17,70 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@thisisshushank">
   <meta name="theme-color" content="#FFFFFF">
+  <script src="/theme-init.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/css/variables.css">
   <link rel="stylesheet" href="/src/css/reset.css">
   <link rel="stylesheet" href="/src/css/base.css">
   <link rel="stylesheet" href="/src/css/components.css">
   <link rel="stylesheet" href="/src/css/animations.css">
+  <link rel="stylesheet" href="/src/css/editorial.css">
   <link rel="stylesheet" href="/src/css/about.css">
 </head>
 <body>
-  <!-- Header -->
-
-  <!-- About Hero -->
-  <section class="about-hero" style="position: relative;">
-    <div class="three-canvas-container" data-particles="40"></div>
-    <div class="container" style="position: relative; z-index: 1;">
-      <div class="page-hero-block-group" data-animate="fade-up">
-        <h1 class="page-hero-title"><span class="hero-line-1">Shushank Singh</span></h1>
-        <p class="page-hero-label">About Me</p>
-      </div>
-      <div class="hero-bio-area" data-animate="fade-up" data-delay="200">
-        <div class="hero-connector about-connector" aria-hidden="true"></div>
-        <p class="section-description">
-          Welcome to my corner of the internet. This is a living archive of my explorations,
-          experiments, and everything in between. I'm passionate about artificial intelligence,
-          machine learning, and building things that push the boundaries of what's possible.
-        </p>
-        <p class="section-description">
-          Here you'll find my thoughts on AI research, technical deep dives, project write-ups,
-          and insights from my journey in the world of technology.
-        </p>
+  <!--
+    DIRECTION CONTRACT — about (Experience)
+    THESIS: A portrait set in the same drafting sheet as the writing: name and role in the
+    masthead, the career as prose beside the helix, then the influences and principles as
+    rows of the site's cards. Refuses the shader hero, rainbow divider and gradient tiles.
+    OWN-WORLD: the site's editorial world — Inter Tight display, Inter body, JetBrains
+    Mono labels, white frame with bleeding dashed rules, one blue; user-extended site-wide
+    on 2026-09-12.
+    STORY: Who this is in one line; what they have done; what they use; what they look at
+    and believe.
+    FIRST VIEWPORT: header strip; masthead (name, role, one paragraph) on its rule; the
+    Career arc head and the helix beside the first paragraph of prose.
+    FORM: extension of the blog surfaces, user-directed; no seed rolled.
+    FINISH: reviewed by the finish reviewer 2026-09-12 (fix → applied); DESIGN.md refreshed
+  -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="/" class="site-header-brand">sushi<span class="logo-dot">.</span>lab</a>
+      <div class="site-header-right">
+        <nav class="site-header-nav" aria-label="Primary">
+          <a href="/blog/">Blog</a>
+          <a href="/tutorials/">Tutorials</a>
+          <a href="/projects/">Projects</a>
+          <a href="/about/" aria-current="page">About</a>
+        </nav>
+        <button type="button" class="site-header-theme" data-theme-toggle aria-label="Switch to dark theme">
+          <i data-lucide="moon"></i><i data-lucide="sun"></i>
+        </button>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- Career Arc -->
-  <section class="career-arc-section dark-section">
-    <div class="container">
-      <div class="career-arc-layout">
+  <div class="editorial">
+    <div class="editorial-frame">
+
+      <header class="feed-masthead about-masthead editorial-rule">
+        <h1>Shushank Singh</h1>
+        <p class="about-role">AIML Engineer at HTC Global Services, Bengaluru. Retrieval-augmented generation, high-availability PostgreSQL, CI/CD and Kubernetes deployments; a Master's in AI &amp; ML from BITS Pilani and a Google TensorFlow Developer Certificate.</p>
+        <p>This site is a living archive of explorations, experiments, and everything in between: blog posts, tutorials built from Jupyter notebooks, and project write-ups that document learning in public.</p>
+      </header>
+
+  <section class="career-arc about-section" aria-labelledby="about-career-title">
+    <div class="feed-section-head editorial-rule">
+      <h2 id="about-career-title">Career arc</h2>
+    </div>
+    <div class="career-arc-layout editorial-rule">
         <div class="career-arc-visual" data-animate="fade-up" aria-hidden="true">
           <div class="dna-canvas-container" id="dna-canvas"></div>
         </div>
         <div class="career-arc-text" data-animate="fade-up" data-delay="100">
-          <h2 class="career-arc-title">Career Arc</h2>
           <div class="career-arc-bio">
-            <div class="career-arc-connector" aria-hidden="true"></div>
             <p>An AIML Engineer currently at HTC Global Services in Bengaluru, with a career rooted in building intelligent systems from the ground up. The journey began with a B.Tech in Computer Science from United Institute of Technology, followed by three years as a Machine Learning Engineer at SwiftAnt, where the focus was on Retrieval-Augmented Generation for document intelligence, engineering high-availability PostgreSQL services, optimizing SQL procedures for enterprise data reporting, and managing CI/CD pipelines for production deployments.</p>
             <p>In parallel, a Master's in AI &amp; Machine Learning from BITS Pilani deepened the theoretical foundations across deep learning, natural language processing, and computer vision. A Google TensorFlow Developer Certificate further solidified hands-on expertise in building and deploying production-grade ML models.</p>
             <p>The work sits at the intersection of research and engineering &mdash; taking ideas from papers and turning them into reliable, scalable systems. Core competencies span the full ML lifecycle: from data pipelines and model training with PyTorch and TensorFlow, to containerized deployments on Kubernetes and AWS.</p>
@@ -71,10 +88,12 @@
           </div>
         </div>
       </div>
-    </div>
   </section>
 
-  <section class="stack-section">
+  <section class="stack-section about-section" aria-labelledby="about-stack-title">
+    <div class="feed-section-head editorial-rule">
+      <h2 id="about-stack-title">Tech stack</h2>
+    </div>
     <div class="stack-marquee">
       <div class="stack-track" aria-hidden="true">
         <span class="stack-item"><img src="https://cdn.simpleicons.org/python/white" alt="" class="stack-icon" width="32" height="32">Python</span>
@@ -116,7 +135,6 @@
         <span class="stack-item" aria-hidden="true"><img src="/icons/vscode.svg" alt="" class="stack-icon" width="32" height="32">VS Code</span>
       </div>
     </div>
-    <h2 class="stack-title">Tech Stack</h2>
     <div class="stack-marquee stack-marquee-reverse">
       <div class="stack-track stack-track-reverse" aria-hidden="true">
         <span class="stack-item"><img src="https://cdn.simpleicons.org/git/white" alt="" class="stack-icon" width="32" height="32">Git</span>
@@ -161,167 +179,98 @@
   </section>
 
   <!-- Art Inspirations -->
-  <section class="art-section">
-    <div class="container">
-      <div class="section-header" data-animate="fade-up">
-        <div>
-          <p class="section-label">Visual Inspiration</p>
-          <h2 class="section-title">Art Inspirations</h2>
+  <section class="about-section" aria-labelledby="about-art-title">
+    <div class="feed-section-head editorial-rule">
+      <h2 id="about-art-title">Art inspirations</h2>
+    </div>
+    <div class="feed-row feed-row-3 editorial-rule" data-stagger>
+      <article class="feed-card feed-card-static" data-animate="fade-up">
+        <div class="feed-card-text">
+          <h3>Refik Anadol</h3>
+          <p class="feed-card-desc">Data sculptures and live audio-visual performances that walk through the latent spaces of machine learning models.</p>
         </div>
-      </div>
-      <div class="art-grid" data-stagger>
-        <!-- Art Card 1 -->
-        <article class="art-card" data-animate="fade-up">
-          <div class="art-card-image" style="background: linear-gradient(135deg, #FF6B6B, #FFE66D, #4ECDC4);"></div>
-          <div class="art-card-body">
-            <div class="art-card-tags">
-              <span class="tag tag-accent">Generative</span>
-              <span class="tag tag-default">Digital</span>
-            </div>
-            <h3 class="art-card-title">Neural Dreamscapes</h3>
-            <p class="art-card-artist">Refik Anadol</p>
-            <p class="art-card-desc">
-              Exploring the latent spaces of machine learning models through immersive
-              data sculptures and live audio/visual performances.
-            </p>
-          </div>
-        </article>
-        <!-- Art Card 2 -->
-        <article class="art-card" data-animate="fade-up">
-          <div class="art-card-image" style="background: linear-gradient(135deg, #7C3AED, #3B82F6, #06B6D4);"></div>
-          <div class="art-card-body">
-            <div class="art-card-tags">
-              <span class="tag tag-purple">Abstract</span>
-              <span class="tag tag-default">Algorithmic</span>
-            </div>
-            <h3 class="art-card-title">Fractal Harmonics</h3>
-            <p class="art-card-artist">Manolo Gamboa Naon</p>
-            <p class="art-card-desc">
-              Generative compositions that explore the mathematical beauty of fractal
-              geometry and harmonic patterns in visual form.
-            </p>
-          </div>
-        </article>
-        <!-- Art Card 3 -->
-        <article class="art-card" data-animate="fade-up">
-          <div class="art-card-image" style="background: linear-gradient(135deg, #059669, #4ECDC4, #FFE66D);"></div>
-          <div class="art-card-body">
-            <div class="art-card-tags">
-              <span class="tag tag-green">Nature</span>
-              <span class="tag tag-default">Interactive</span>
-            </div>
-            <h3 class="art-card-title">Emergent Patterns</h3>
-            <p class="art-card-artist">Casey Reas</p>
-            <p class="art-card-desc">
-              Software-based artworks that reveal the emergent beauty of simple rules
-              interacting in complex systems and natural phenomena.
-            </p>
-          </div>
-        </article>
-      </div>
+      </article>
+      <article class="feed-card feed-card-static" data-animate="fade-up">
+        <div class="feed-card-text">
+          <h3>Manolo Gamboa Naon</h3>
+          <p class="feed-card-desc">Generative compositions built from code, where fractal geometry and colour systems become dense, painterly fields.</p>
+        </div>
+      </article>
+      <article class="feed-card feed-card-static" data-animate="fade-up">
+        <div class="feed-card-text">
+          <h3>Casey Reas</h3>
+          <p class="feed-card-desc">Co-creator of Processing; software artworks in which simple rules interact until form emerges.</p>
+        </div>
+      </article>
     </div>
   </section>
 
   <!-- Current Interests -->
-  <section class="interests-section">
-    <div class="container">
-      <div class="section-header" style="justify-content: center; text-align: center; flex-direction: column; align-items: center;" data-animate="fade-up">
-        <p class="section-label">What I'm Into</p>
-        <h2 class="section-title">Current Interests</h2>
-      </div>
-      <div class="interests-grid" data-stagger>
-        <article class="interest-card" data-animate="fade-up">
-          <div class="interest-icon coral">
-            <i data-lucide="brain"></i>
-          </div>
-          <h3 class="interest-title">Neural Network Interpretability</h3>
-          <p class="interest-desc">
-            Understanding what neural networks learn and how they make decisions. Exploring
-            visualization techniques for model internals and attention patterns.
-          </p>
-        </article>
-        <article class="interest-card" data-animate="fade-up">
-          <div class="interest-icon green">
-            <i data-lucide="palette"></i>
-          </div>
-          <h3 class="interest-title">Generative Art & Creative AI</h3>
-          <p class="interest-desc">
-            Using machine learning as a creative tool for generating visual art, music,
-            and interactive experiences that blur the line between human and machine creativity.
-          </p>
-        </article>
-        <article class="interest-card" data-animate="fade-up">
-          <div class="interest-icon purple">
-            <i data-lucide="bar-chart-3"></i>
-          </div>
-          <h3 class="interest-title">Data Visualization & Storytelling</h3>
-          <p class="interest-desc">
-            Crafting beautiful, interactive visualizations that make complex data accessible
-            and tell compelling stories through visual design.
-          </p>
-        </article>
-      </div>
+  <section class="about-section" aria-labelledby="about-interests-title">
+    <div class="feed-section-head editorial-rule">
+      <h2 id="about-interests-title">Current interests</h2>
+    </div>
+    <div class="feed-row feed-row-3 editorial-rule" data-stagger>
+      <article class="feed-card feed-card-static" data-animate="fade-up">
+        <div class="feed-card-text">
+          <h3>Neural network interpretability</h3>
+          <p class="feed-card-desc">Understanding what neural networks learn and how they make decisions. Exploring visualization techniques for model internals and attention patterns.</p>
+        </div>
+      </article>
+      <article class="feed-card feed-card-static" data-animate="fade-up">
+        <div class="feed-card-text">
+          <h3>Generative art &amp; creative AI</h3>
+          <p class="feed-card-desc">Using machine learning as a creative tool for generating visual art, music, and interactive experiences that blur the line between human and machine creativity.</p>
+        </div>
+      </article>
+      <article class="feed-card feed-card-static" data-animate="fade-up">
+        <div class="feed-card-text">
+          <h3>Data visualization &amp; storytelling</h3>
+          <p class="feed-card-desc">Crafting beautiful, interactive visualizations that make complex data accessible and tell compelling stories through visual design.</p>
+        </div>
+      </article>
     </div>
   </section>
 
   <!-- Learning Philosophy -->
-  <section class="philosophy-section">
-    <div class="container">
-      <div class="section-header" style="margin-bottom: var(--space-16);" data-animate="fade-up">
-        <div>
-          <p class="section-label">How I Think</p>
-          <h2 class="section-title">Learning Philosophy</h2>
-        </div>
+  <section class="about-section" aria-labelledby="about-philosophy-title">
+    <div class="feed-section-head editorial-rule">
+      <h2 id="about-philosophy-title">Learning philosophy</h2>
+    </div>
+    <div class="philosophy-grid editorial-rule">
+      <div class="philosophy-lead" data-animate="fade-up">
+        <blockquote class="editorial-quote">
+          <p>We can only see a short distance ahead, but we can see plenty there that needs to be done.</p>
+          <cite>Alan Turing</cite>
+        </blockquote>
+        <p>I believe in learning by doing. Every project, no matter how small, is an opportunity to deepen understanding and discover something unexpected. The most valuable insights often come from the experiments that don't work the way you planned.</p>
+        <p>My approach combines rigorous mathematical foundations with hands-on experimentation. The best engineers move fluidly between theory and practice, understanding both the "why" and the "how."</p>
       </div>
-      <div class="philosophy-grid">
-        <div data-animate="slide-right">
-          <blockquote class="about-quote" data-animate="fade-up">
-            <svg class="about-quote-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M14 28c-3.3 0-6-2.7-6-6 0-6.6 5.4-12 12-12v4c-4.4 0-8 3.6-8 8h2c3.3 0 6 2.7 6 6s-2.7 6-6 6zm20 0c-3.3 0-6-2.7-6-6 0-6.6 5.4-12 12-12v4c-4.4 0-8 3.6-8 8h2c3.3 0 6 2.7 6 6s-2.7 6-6 6z" fill="currentColor"/>
-            </svg>
-            <p class="about-quote-text">We can only see a short distance ahead, but we can see plenty there that needs to be done.</p>
-            <cite class="about-quote-cite">&mdash; Alan Turing</cite>
-          </blockquote>
-          <p class="philosophy-text">
-            I believe in learning by doing. Every project, no matter how small, is an opportunity
-            to deepen understanding and discover something unexpected. The most valuable insights
-            often come from the experiments that don't work the way you planned.
-          </p>
-          <p class="philosophy-text">
-            My approach to learning combines rigorous mathematical foundations with hands-on
-            experimentation. I think the best engineers are those who can move fluidly between
-            theory and practice, understanding both the "why" and the "how."
-          </p>
-        </div>
-        <div class="philosophy-principles" data-stagger>
-          <div class="principle" data-animate="fade-up">
-            <div class="principle-number">1</div>
-            <div class="principle-content">
-              <h4>Build to Understand</h4>
-              <p>Implement concepts from scratch before using libraries. Understanding the fundamentals
-              makes you a better engineer and helps you debug complex systems.</p>
-            </div>
+      <ol class="principles" data-stagger>
+        <li class="principle" data-animate="fade-up">
+          <div>
+            <h3>Build to understand</h3>
+            <p>Implement concepts from scratch before using libraries. Understanding the fundamentals makes you a better engineer and helps you debug complex systems.</p>
           </div>
-          <div class="principle" data-animate="fade-up">
-            <div class="principle-number">2</div>
-            <div class="principle-content">
-              <h4>Share What You Learn</h4>
-              <p>Writing and teaching are the best ways to solidify understanding. If you can't explain
-              something simply, you don't understand it well enough.</p>
-            </div>
+        </li>
+        <li class="principle" data-animate="fade-up">
+          <div>
+            <h3>Share what you learn</h3>
+            <p>Writing and teaching are the best ways to solidify understanding. If you can't explain something simply, you don't understand it well enough.</p>
           </div>
-          <div class="principle" data-animate="fade-up">
-            <div class="principle-number">3</div>
-            <div class="principle-content">
-              <h4>Embrace the Unknown</h4>
-              <p>The most interesting problems are the ones where you don't know the answer going in.
-              Stay curious, take risks, and don't be afraid to explore unfamiliar territory.</p>
-            </div>
+        </li>
+        <li class="principle" data-animate="fade-up">
+          <div>
+            <h3>Embrace the unknown</h3>
+            <p>The most interesting problems are the ones where you don't know the answer going in. Stay curious, take risks, and don't be afraid to explore unfamiliar territory.</p>
           </div>
-        </div>
-      </div>
+        </li>
+      </ol>
     </div>
   </section>
+
+    </div>
+  </div>
 
   <!-- Footer -->
   <footer class="footer">

@@ -1,7 +1,23 @@
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
+/**
+ * Dev-serve only: widen each page's CSP meta tag so the Impeccable live picker
+ * (http://localhost:8400) can load. Never runs for `vite build`, so dist/ keeps
+ * the strict policy. Delete this plugin to revert.
+ */
+const impeccableLiveCsp = {
+  name: 'impeccable-live-csp',
+  apply: 'serve',
+  transformIndexHtml(html) {
+    return html
+      .replace("script-src 'self'", "script-src 'self' http://localhost:8400")
+      .replace("connect-src 'self'", "connect-src 'self' http://localhost:8400");
+  },
+};
+
 export default defineConfig({
+  plugins: [impeccableLiveCsp],
   resolve: {
     alias: {
       'lucide': resolve(__dirname, 'node_modules/lucide/dist/esm/lucide/src/lucide.js'),

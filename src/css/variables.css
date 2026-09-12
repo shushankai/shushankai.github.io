@@ -8,22 +8,7 @@
   /* Accent colors */
   --color-accent: #4263EB;
   --color-accent-alt: #3B55D9;
-  --color-accent-yellow: #FFE66D;
-  --color-green: #4ECDC4;
   --color-green-alt: #059669;
-  --color-purple: #7C3AED;
-  --color-purple-light: #A78BFA;
-
-  /* Gradients */
-  --gradient-accent: linear-gradient(135deg, #FF6B6B, #FFE66D);
-  --gradient-progress: linear-gradient(90deg, #FF6B6B, #FFE66D, #4ECDC4);
-  --gradient-rainbow: linear-gradient(90deg, #FF6B6B, #FFE66D, #4ECDC4, #7C3AED);
-
-  /* Backgrounds */
-  --color-bg-white: #FFFFFF;
-  --color-bg-light: #F9FAFB;
-  --color-bg-dark: #1A1A1A;
-  --color-bg-dark-secondary: #2A2A2A;
 
   /* ---------- Surface palette ----------
      The page surfaces and the text that sits on them. These were hardcoded
@@ -45,17 +30,36 @@
   /* Code keeps a dark surface on the light page — the One Dark syntax palette
      below is tuned for it, and a dark block is the clearer accent on paper.
      Anything drawn *inside* a code surface must use these, not --text-on-*. */
-  --code-surface: #1A1A1A;
-  --code-surface-header: #2D2D2D;
-  --code-surface-border: #3D3D3D;
-  --code-ink: #E5E7EB;
-  --code-ink-muted: #9CA3AF;
-  --code-surface-output: #1E1E1E;
-  --code-surface-error: #2D1B1B;
-  --code-ink-error: #FCA5A5;
 
   /* Bare RGB triple, for the alpha overlays that tint a surface. */
   --surface-ink-rgb: 17, 17, 17;
+
+  /* ---------- Editorial palette ----------
+     The site's content surfaces (blog, tutorials, projects, about, the home
+     sections below the hero) share one drafting-sheet world modelled on
+     blog.cloudflare.com (see PRODUCT.md, Brand Commitments). Read inside
+     `.editorial`; the accent is the site's own. */
+  --editorial-font-display: var(--font-display);
+  --editorial-font-body: var(--font-body);
+  --editorial-font-mono: var(--font-mono);
+  --editorial-ink: #111111;
+  --editorial-text: #262626;
+  --editorial-body: rgba(38, 38, 38, 0.72);
+  --editorial-muted: #707070;
+  --editorial-rule: #D4D4D4;
+  --editorial-rule-soft: #E4E4E4;
+  --editorial-chip: #E9E9E9;
+  --editorial-zebra: rgba(17, 17, 17, 0.03);
+  --editorial-accent: var(--color-accent);
+  --editorial-radius-sm: 4px;
+  --editorial-radius-md: 6px;
+  --editorial-radius-pill: 999px;
+  --editorial-measure: 800px;      /* prose column; code, tables, figures break out to --editorial-wide */
+  --editorial-wide: 1000px;
+  --editorial-gutter: 64px;    /* white between a dashed rule and the content beside it */
+  --editorial-dash: 10px;      /* dash length of the hairline rules */
+  --editorial-dash-gap: 6px;   /* gap between dashes */
+  --editorial-frame: 1440px;
 
   /* Borders */
   --color-border: #E5E7EB;
@@ -67,8 +71,9 @@
   --header-height: 60px;
 
   /* Typography */
-  --font-body: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Space Mono', 'Fira Code', monospace;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   /* Font sizes */
   --text-xs: 0.75rem;
@@ -115,6 +120,51 @@
   --transition-fast: 150ms ease;
   --transition-base: 250ms ease;
   --transition-slow: 350ms ease;
+}
+
+/* ========== DARK THEME ==========
+   Set by public/theme-init.js (saved choice, else the system scheme) and the
+   header toggle in main.js. Only tokens change; every component reads them. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-text-primary: #E5E5E5;
+  --color-text-heading: #F5F5F5;
+  --color-text-secondary: #B3B3B3;
+  --color-text-muted: #8F8F97;
+
+  --color-accent: #7B92F0;
+  --color-accent-alt: #97AAF5;
+
+  --surface: #111111;
+  --surface-raised: #191919;
+  --surface-border: #262626;
+  --surface-border-strong: #343434;
+  --surface-inverse: #F5F5F5;
+
+  --text-on-surface: #F5F5F5;
+  --text-on-surface-secondary: #D4D4D4;
+  --text-on-surface-muted: #A3A3A3;
+  --text-on-surface-faint: #8A8A8A;
+  --text-on-surface-inverse: #111111;
+  --surface-ink-rgb: 245, 245, 245;
+
+  --color-border: #262626;
+  --color-border-alt: #2A2A2A;
+
+  --editorial-ink: #F5F5F5;
+  --editorial-text: #E5E5E5;
+  --editorial-body: rgba(229, 229, 229, 0.72);
+  --editorial-muted: #9A9A9A;
+  --editorial-rule: #2E2E2E;
+  --editorial-rule-soft: #262626;
+  --editorial-chip: #262626;
+  --editorial-zebra: rgba(255, 255, 255, 0.04);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
 }
 
 /* ========== RESPONSIVE VARIABLE OVERRIDES ========== */

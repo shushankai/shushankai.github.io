@@ -1,0 +1,654 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-12T08:58:36.919Z",
+  "title": "Design System: sushi.lab",
+  "extensions": {
+    "colorMeta": {
+      "lab-blue": {
+        "role": "primary",
+        "displayName": "Lab Blue",
+        "canonical": "#4263EB",
+        "dark": "#7B92F0",
+        "tonalRamp": [
+          "#1B2B7A",
+          "#2A3FA8",
+          "#3B55D9",
+          "#4263EB",
+          "#7B92F0",
+          "#97AAF5",
+          "#C2CCF9",
+          "#E8ECFD"
+        ]
+      },
+      "lab-blue-deep": {
+        "role": "primary",
+        "displayName": "Lab Blue Deep",
+        "canonical": "#3B55D9",
+        "dark": "#97AAF5"
+      },
+      "lab-blue-wash": {
+        "role": "primary",
+        "displayName": "Lab Blue Wash",
+        "canonical": "rgba(66, 99, 235, 0.04)",
+        "note": "Only accent fill; comparison verdict ground."
+      },
+      "signal-green": {
+        "role": "secondary",
+        "displayName": "Signal Green",
+        "canonical": "#059669",
+        "note": "Copy button copied state only (--color-green-alt)."
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFFFFF",
+        "dark": "#111111",
+        "tonalRamp": [
+          "#111111",
+          "#262626",
+          "#3F3F46",
+          "#52525B",
+          "#707070",
+          "#9A9A9A",
+          "#D4D4D4",
+          "#F5F5F5"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Raised Paper",
+        "canonical": "#F6F6F4",
+        "dark": "#191919",
+        "note": "Defined; no shipped consumer."
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#E6E6E2",
+        "dark": "#262626",
+        "note": "Solid 1px header/footer rules (--surface-border)."
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#D2D2CC",
+        "dark": "#343434",
+        "note": "Defined; no shipped consumer."
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111111",
+        "dark": "#F5F5F5",
+        "tonalRamp": [
+          "#111111",
+          "#262626",
+          "#3F3F46",
+          "#52525B",
+          "#707070",
+          "#9A9A9A",
+          "#D4D4D4",
+          "#F5F5F5"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#3F3F46",
+        "dark": "#D4D4D4"
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#52525B",
+        "dark": "#A3A3A3"
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "#6B6B73",
+        "dark": "#8A8A8A"
+      },
+      "ink-legacy": {
+        "role": "neutral",
+        "displayName": "Legacy Ink",
+        "canonical": "#1A1A1A",
+        "dark": "#E5E5E5",
+        "note": "--color-text-primary; base.css default, overridden in the frame."
+      },
+      "ink-legacy-heading": {
+        "role": "neutral",
+        "displayName": "Legacy Heading Ink",
+        "canonical": "#1A1A2E",
+        "dark": "#F5F5F5"
+      },
+      "ink-legacy-secondary": {
+        "role": "neutral",
+        "displayName": "Legacy Secondary Ink",
+        "canonical": "#666666",
+        "dark": "#B3B3B3"
+      },
+      "ink-legacy-muted": {
+        "role": "neutral",
+        "displayName": "Legacy Muted Ink",
+        "canonical": "#64748B",
+        "dark": "#8F8F97"
+      },
+      "editorial-ink": {
+        "role": "neutral",
+        "displayName": "Editorial Ink",
+        "canonical": "#111111",
+        "dark": "#F5F5F5",
+        "tonalRamp": [
+          "#111111",
+          "#262626",
+          "#3F3F46",
+          "#52525B",
+          "#707070",
+          "#9A9A9A",
+          "#D4D4D4",
+          "#F5F5F5"
+        ]
+      },
+      "editorial-text": {
+        "role": "neutral",
+        "displayName": "Editorial Text",
+        "canonical": "#262626",
+        "dark": "#E5E5E5"
+      },
+      "editorial-body": {
+        "role": "neutral",
+        "displayName": "Editorial Body",
+        "canonical": "rgba(38, 38, 38, 0.72)",
+        "dark": "rgba(229, 229, 229, 0.72)"
+      },
+      "editorial-muted": {
+        "role": "neutral",
+        "displayName": "Editorial Muted",
+        "canonical": "#707070",
+        "dark": "#9A9A9A"
+      },
+      "drafting-rule": {
+        "role": "neutral",
+        "displayName": "Drafting Rule",
+        "canonical": "#D4D4D4",
+        "dark": "#2E2E2E"
+      },
+      "drafting-rule-soft": {
+        "role": "neutral",
+        "displayName": "Drafting Rule Soft",
+        "canonical": "#E4E4E4",
+        "dark": "#262626",
+        "note": "Dotted margin grid."
+      },
+      "code-chip": {
+        "role": "neutral",
+        "displayName": "Code Chip",
+        "canonical": "#E9E9E9",
+        "dark": "#262626"
+      },
+      "editorial-zebra": {
+        "role": "neutral",
+        "displayName": "Editorial Zebra",
+        "canonical": "rgba(17, 17, 17, 0.03)",
+        "dark": "rgba(255, 255, 255, 0.04)"
+      },
+      "code-github-comment": {
+        "role": "code",
+        "displayName": "GitHub-light comment",
+        "canonical": "#6E7781",
+        "dark": "#8B949E",
+        "note": "Syntax token of the light code frame; never leaves .editorial .code-block."
+      },
+      "code-github-keyword": {
+        "role": "code",
+        "displayName": "GitHub-light keyword",
+        "canonical": "#CF222E",
+        "dark": "#FF7B72",
+        "note": "Syntax token of the light code frame; never leaves .editorial .code-block."
+      },
+      "code-github-string": {
+        "role": "code",
+        "displayName": "GitHub-light string",
+        "canonical": "#0A3069",
+        "dark": "#A5D6FF",
+        "note": "Syntax token of the light code frame; never leaves .editorial .code-block."
+      },
+      "code-github-number": {
+        "role": "code",
+        "displayName": "GitHub-light number",
+        "canonical": "#0550AE",
+        "dark": "#79C0FF",
+        "note": "Syntax token of the light code frame; never leaves .editorial .code-block."
+      },
+      "code-github-function": {
+        "role": "code",
+        "displayName": "GitHub-light function",
+        "canonical": "#8250DF",
+        "dark": "#D2A8FF",
+        "note": "Syntax token of the light code frame; never leaves .editorial .code-block."
+      },
+      "code-github-type": {
+        "role": "code",
+        "displayName": "GitHub-light type",
+        "canonical": "#953800",
+        "dark": "#FFA657",
+        "note": "Syntax token of the light code frame; never leaves .editorial .code-block."
+      },
+      "code-github-name": {
+        "role": "code",
+        "displayName": "GitHub-light name",
+        "canonical": "#116329",
+        "dark": "#7EE787",
+        "note": "Syntax token of the light code frame; never leaves .editorial .code-block."
+      },
+      "code-githubdark-comment": {
+        "role": "code",
+        "displayName": "GitHub-dark comment",
+        "canonical": "#8B949E",
+        "note": "Dark-theme value of the same highlight.js / notebook-renderer classes."
+      },
+      "code-githubdark-keyword": {
+        "role": "code",
+        "displayName": "GitHub-dark keyword",
+        "canonical": "#FF7B72",
+        "note": "Dark-theme value of the same highlight.js / notebook-renderer classes."
+      },
+      "code-githubdark-string": {
+        "role": "code",
+        "displayName": "GitHub-dark string",
+        "canonical": "#A5D6FF",
+        "note": "Dark-theme value of the same highlight.js / notebook-renderer classes."
+      },
+      "code-githubdark-number": {
+        "role": "code",
+        "displayName": "GitHub-dark number",
+        "canonical": "#79C0FF",
+        "note": "Dark-theme value of the same highlight.js / notebook-renderer classes."
+      },
+      "code-githubdark-function": {
+        "role": "code",
+        "displayName": "GitHub-dark function",
+        "canonical": "#D2A8FF",
+        "note": "Dark-theme value of the same highlight.js / notebook-renderer classes."
+      },
+      "code-githubdark-type": {
+        "role": "code",
+        "displayName": "GitHub-dark type",
+        "canonical": "#FFA657",
+        "note": "Dark-theme value of the same highlight.js / notebook-renderer classes."
+      },
+      "code-githubdark-name": {
+        "role": "code",
+        "displayName": "GitHub-dark name",
+        "canonical": "#7EE787",
+        "note": "Dark-theme value of the same highlight.js / notebook-renderer classes."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Post and notebook title (42px; 32 at 768, 28 at 480)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Masthead h1 and article h2 (36px); the CTA h2 at 500."
+      },
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Every .feed-section-head h2 on home and about, on a bleeding rule."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Feed card titles: h2 on listings, h3 on the home page. 22/29 at 768."
+      },
+      "quote": {
+        "displayName": "Quote",
+        "purpose": "Italic pull quote on home and about; mono uppercase cite."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Masthead description and about role line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All read text at 16/28; 800px measure in the article, 70ch in cards."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Pills, crumbs, author name."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mono uppercase metadata: dates, outline title, card labels, cites, cell numbers."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Header links and footer labels in the rem scale (--text-xs)."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Framed code blocks; 13/22 at 768."
+      },
+      "output": {
+        "displayName": "Output",
+        "purpose": "Notebook cell output; also the diagram figcaption size (Inter)."
+      },
+      "hero-name": {
+        "displayName": "Hero Name",
+        "purpose": "Home hero only; letters take subsetted era faces."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-control",
+        "value": "0 4px 12px rgba(17, 17, 17, 0.08)",
+        "purpose": "Fixed back-to-top button; the one resting shadow on the site."
+      },
+      {
+        "name": "hero-portrait",
+        "value": "drop-shadow(0 4px 24px rgba(0, 0, 0, 0.25))",
+        "purpose": "Home hero bear image over the painting only."
+      },
+      {
+        "name": "shadow-tokens (unused)",
+        "value": "--shadow-sm 0 1px 2px rgba(0,0,0,0.05); --shadow-md; --shadow-lg; --shadow-xl (deeper alpha in dark mode)",
+        "purpose": "Defined in variables.css with no current consumer; the components that used them were removed."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-fast",
+        "value": "150ms ease",
+        "purpose": "Color, border and small transform state changes."
+      },
+      {
+        "name": "transition-base",
+        "value": "250ms ease",
+        "purpose": "Header ground fade, back-to-top fade."
+      },
+      {
+        "name": "transition-slow",
+        "value": "350ms ease",
+        "purpose": "Defined; rarely used."
+      },
+      {
+        "name": "reveal-ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All data-animate scroll reveals (0.7s transforms, 0.8s fade-in and text-reveal); 60ms child stagger up to six. Used on the about page; listings and posts add no reveals."
+      },
+      {
+        "name": "header-hide",
+        "value": "transform 320ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Site header slides up on scroll down and returns on scroll up; its nav underline grows in over 250ms on the same curve."
+      },
+      {
+        "name": "stack-marquee",
+        "value": "35s linear infinite",
+        "purpose": "About tech-stack marquee; pauses on hover, off under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "lg",
+        "value": "1200px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "sm",
+        "value": "480px"
+      }
+    ],
+    "hairlines": {
+      "dashed": {
+        "value": "repeating-linear-gradient(to right, var(--editorial-rule) 0 10px, transparent 10px 16px)",
+        "tokens": "--dash-h / --dash-v on .editorial; --editorial-dash 10px, --editorial-dash-gap 6px",
+        "purpose": "Every dashed rule in the frame: frame edges, bleeding rules, card dividers, article hr, principle rules, tree rails."
+      },
+      "solid": {
+        "value": "1px solid var(--surface-border)",
+        "purpose": "Header bottom edge, footer borders and column rules, theme toggle ring."
+      },
+      "cornerMarker": {
+        "value": "7px hollow square, #fff fill / #D4D4D4 stroke (dark: #111 / #2E2E2E)",
+        "purpose": "Where a bleeding .editorial-rule crosses each dashed frame edge; hidden at 768."
+      },
+      "dottedGrid": {
+        "value": "radial-gradient(var(--editorial-rule-soft) 1px, transparent 1.2px) 18px pitch",
+        "purpose": "Margins outside the 1440px frame."
+      }
+    },
+    "editorialTypeRamp": {
+      "px": [
+        42,
+        36,
+        32,
+        28,
+        26,
+        24,
+        22,
+        20,
+        18,
+        16,
+        14.4,
+        14,
+        13,
+        12,
+        9,
+        8
+      ],
+      "note": "Fixed pixel steps inside the frame; 22px is the 768 step of card titles and h3, 8px exists only as SVG arrow labels. The --text-* rem scale remains for header, footer and hero."
+    },
+    "diagramSkin": {
+      "profile": "sushi-lab-editorial",
+      "generator": "tools/blog-diagrams/svgkit.py",
+      "paper": "#FFFFFF",
+      "ink": "#111111",
+      "muted": "#707070",
+      "hairline": "#D4D4D4",
+      "accent": "#4263EB",
+      "nodeName": "Inter 12/600",
+      "sublabel": "JetBrains Mono 9px",
+      "arrowLabel": "JetBrains Mono 8px uppercase",
+      "connectorRadius": 8,
+      "nodeRadii": [
+        4,
+        6
+      ],
+      "fixedInDarkMode": true
+    },
+    "colorModes": {
+      "attribute": "data-theme on <html>",
+      "storageKey": "sushi-theme",
+      "init": "public/theme-init.js (saved choice, else prefers-color-scheme)",
+      "fixed": [
+        "Wanderer collage and the overlay header's ink type over it",
+        "inline SVG diagram figures (white paper, #111111 ink)",
+        "Archify viewers"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Site Header",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "60px sticky bar: mono wordmark with a blue dot, four uppercase mono links with a growing hairline underline, 28px theme toggle.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"#\">sushi<span class=\"ds-dot\">.</span>lab</a><div class=\"ds-right\"><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Blog</a><a href=\"#\">Tutorials</a><a href=\"#\">Projects</a><a href=\"#\">About</a></nav><button class=\"ds-theme\" aria-label=\"Switch theme\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/></svg></button></div></header>",
+      "css": ".ds-header{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 24px;background:var(--surface,#fff);border-bottom:1px solid var(--surface-border,#E6E6E2);font-family:'JetBrains Mono','Fira Code',monospace}.ds-brand{font-size:.875rem;font-weight:700;letter-spacing:.02em;color:var(--text-on-surface,#111);text-decoration:none}.ds-dot{color:var(--color-accent,#4263EB)}.ds-right,.ds-nav{display:flex;align-items:center;gap:2rem}.ds-nav a{position:relative;padding:6px 0;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--editorial-muted,#707070);text-decoration:none;transition:color 150ms ease}.ds-nav a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 250ms cubic-bezier(.16,1,.3,1)}.ds-nav a:hover,.ds-nav a[aria-current=page]{color:var(--editorial-ink,#111)}.ds-nav a:hover::after,.ds-nav a[aria-current=page]::after{transform:scaleX(1)}.ds-nav a:focus-visible{outline:2px solid var(--color-accent,#4263EB);outline-offset:4px}.ds-theme{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--surface-border,#E6E6E2);border-radius:50%;background:transparent;color:var(--text-on-surface-muted,#52525B);cursor:pointer;transition:color 150ms ease,border-color 150ms ease}.ds-theme:hover{color:var(--text-on-surface,#111);border-color:var(--text-on-surface,#111)}"
+    },
+    {
+      "name": "Footer Nav Link",
+      "kind": "nav",
+      "refersTo": "footer-link",
+      "description": "Mono uppercase footer link that inverts to ink-on-paper and slides 3px on hover.",
+      "html": "<a class=\"ds-footer-link\" href=\"#\">Tutorials</a>",
+      "css": ".ds-footer-link{display:block;width:max-content;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.875rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-on-surface-secondary,#3F3F46);text-decoration:none;padding:6px 10px;transition:color 150ms ease,background 150ms ease,transform 150ms ease}.ds-footer-link:hover{color:var(--text-on-surface-inverse,#fff);background:var(--surface-inverse,#111);transform:translateX(3px)}.ds-footer-link:focus-visible{outline:2px solid var(--color-accent,#4263EB);outline-offset:2px}"
+    },
+    {
+      "name": "Editorial Pill",
+      "kind": "chip",
+      "refersTo": "editorial-pill",
+      "description": "26px pill chip for tags, filters, project links and the CTA; active filter inverts to ink.",
+      "html": "<span class=\"ds-pills\"><button class=\"ds-pill active\">All</button><button class=\"ds-pill\">Kubernetes</button><a class=\"ds-pill\" href=\"#\">View code</a></span>",
+      "css": ".ds-pills{display:inline-flex;gap:6px;flex-wrap:wrap}.ds-pill{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid var(--editorial-rule,#D4D4D4);border-radius:999px;font-family:Inter,-apple-system,sans-serif;font-size:12px;font-weight:500;line-height:1;color:var(--editorial-text,#262626);background:var(--surface,#fff);text-decoration:none;cursor:pointer;transition:border-color 150ms ease,color 150ms ease,background 150ms ease}.ds-pill:hover{border-color:var(--editorial-ink,#111);color:var(--editorial-ink,#111)}.ds-pill.active{background:var(--editorial-ink,#111);border-color:var(--editorial-ink,#111);color:var(--text-on-surface-inverse,#fff)}.ds-pill:focus-visible{outline:2px solid var(--editorial-accent,#4263EB);outline-offset:2px}"
+    },
+    {
+      "name": "Editorial Search",
+      "kind": "input",
+      "refersTo": "editorial-search",
+      "description": "36px framed search with a 14px icon, Inter 14 input and a blue caret; the frame darkens on focus-within.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" placeholder=\"Search posts\"></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;min-width:260px;border:1px solid var(--editorial-rule,#D4D4D4);border-radius:6px;background:var(--surface,#fff);color:var(--editorial-muted,#707070);transition:border-color 150ms ease}.ds-search:focus-within{border-color:var(--editorial-ink,#111)}.ds-search input{border:0;background:transparent;font:inherit;font-family:Inter,-apple-system,sans-serif;font-size:14px;color:var(--editorial-ink,#111);width:100%;caret-color:var(--editorial-accent,#4263EB);outline:none}.ds-search input::placeholder{color:var(--editorial-muted,#707070)}"
+    },
+    {
+      "name": "Editorial Icon Button",
+      "kind": "button",
+      "refersTo": "editorial-icon-button",
+      "description": "28px circular hairline button with a muted 13px glyph; the 40px back-to-top variant carries the only resting shadow.",
+      "html": "<button class=\"ds-icon-btn\" aria-label=\"Copy URL\"><svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/></svg></button>",
+      "css": ".ds-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--editorial-rule,#D4D4D4);border-radius:50%;background:var(--surface,#fff);color:var(--editorial-muted,#707070);cursor:pointer;transition:color 150ms ease,border-color 150ms ease,transform 150ms ease}.ds-icon-btn:hover{color:var(--editorial-ink,#111);border-color:var(--editorial-ink,#111)}.ds-icon-btn:active{transform:scale(.94)}.ds-icon-btn:focus-visible{outline:2px solid var(--editorial-accent,#4263EB);outline-offset:2px}"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "editorial-code-block",
+      "description": "Light framed code on every page: paper, 1px rule, 6px radius, JetBrains Mono 14/24, GitHub-light syntax, floating 28px copy button.",
+      "html": "<div class=\"ds-code\"><pre><code><span class=\"ds-hl-comment\"># apply the manifest</span>\n<span class=\"ds-hl-keyword\">kubectl</span> apply -f <span class=\"ds-hl-string\">postgres.yaml</span></code></pre><button class=\"ds-code-copy\" aria-label=\"Copy code\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg></button></div>",
+      "css": ".ds-code{position:relative;background:var(--surface,#fff);border:1px solid var(--editorial-rule,#D4D4D4);border-radius:6px}.ds-code pre{margin:0;padding:20px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:14px;line-height:24px;color:var(--editorial-text,#262626);overflow-x:auto;tab-size:4}.ds-hl-comment{color:#6E7781;font-style:italic}.ds-hl-keyword{color:#CF222E}.ds-hl-string{color:#0A3069}.ds-code-copy{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--editorial-rule,#D4D4D4);border-radius:4px;background:var(--surface,#fff);color:var(--editorial-muted,#707070);cursor:pointer;transition:color 150ms ease,border-color 150ms ease}.ds-code-copy:hover{color:var(--editorial-ink,#111);border-color:var(--editorial-ink,#111)}.ds-code-copy.copied{color:#059669;border-color:#059669}"
+    },
+    {
+      "name": "Notebook Cell",
+      "kind": "custom",
+      "refersTo": "notebook-output",
+      "description": "The code block with an [n] band and outputs hanging beneath in the same frame on the zebra tint.",
+      "html": "<div class=\"ds-nb\"><div class=\"ds-nb-code\"><span class=\"ds-nb-n\">[3]</span><pre><code>df.describe()</code></pre></div><div class=\"ds-nb-out\">count    1460.000000\nmean   180921.195890</div></div>",
+      "css": ".ds-nb-code{position:relative;background:var(--surface,#fff);border:1px solid var(--editorial-rule,#D4D4D4);border-radius:6px 6px 0 0}.ds-nb-code pre{margin:0;padding:44px 20px 20px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:14px;line-height:24px;color:var(--editorial-text,#262626)}.ds-nb-n{position:absolute;top:12px;left:20px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:12px;line-height:16px;letter-spacing:.04em;color:var(--editorial-muted,#707070)}.ds-nb-out{padding:16px 20px;border:1px solid var(--editorial-rule,#D4D4D4);border-top:0;border-radius:0 0 6px 6px;background:var(--editorial-zebra,rgba(17,17,17,.03));font-family:'JetBrains Mono','Fira Code',monospace;font-size:13px;line-height:20px;color:var(--editorial-body,rgba(38,38,38,.72));white-space:pre-wrap}"
+    },
+    {
+      "name": "Feed Card",
+      "kind": "card",
+      "refersTo": "feed-card",
+      "description": "Date-led card: mono label, Inter Tight 24/33 title stretched as the one link, 16/28 description, author row; hover underlines the title in blue.",
+      "html": "<article class=\"ds-card\"><p class=\"ds-label\">September 11, 2026</p><h2><a href=\"#\">Deploying High-Availability PostgreSQL on AKS</a></h2><p class=\"ds-desc\">Streaming replicas, failover and the 2 AM lessons vendor docs leave out.</p><span class=\"ds-author\"><span class=\"ds-avatar\" aria-hidden=\"true\">SS</span>Shushank Singh</span></article>",
+      "css": ".ds-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:40px 64px;background:var(--surface,#fff);font-family:Inter,-apple-system,sans-serif;color:var(--editorial-text,#262626)}.ds-label{margin:0;font-family:'JetBrains Mono','Fira Code',monospace;font-size:12px;line-height:16px;letter-spacing:.3px;text-transform:uppercase;color:var(--editorial-muted,#707070)}.ds-card h2{margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:24px;line-height:33px;font-weight:500;letter-spacing:-.01em;color:var(--editorial-ink,#111);text-wrap:balance}.ds-card h2 a{color:inherit;text-decoration:none}.ds-card h2 a::after{content:'';position:absolute;inset:0}.ds-card:hover h2 a{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:var(--editorial-accent,#4263EB)}.ds-desc{margin:0;font-size:16px;line-height:28px;color:var(--editorial-body,rgba(38,38,38,.72));max-width:70ch}.ds-author{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500}.ds-avatar{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surface-inverse,#111);color:var(--text-on-surface-inverse,#fff);font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.02em}"
+    },
+    {
+      "name": "Section Head",
+      "kind": "custom",
+      "refersTo": "feed-section-head",
+      "description": "Inter Tight 28/34 h2 with a mono uppercase 'View all' link on a dashed bleeding rule; every home and about section opens with it.",
+      "html": "<div class=\"ds-section-head\"><h2>Latest articles</h2><a class=\"ds-section-link\" href=\"#\">All posts <svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a></div>",
+      "css": ".ds-section-head{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:48px 64px 20px;background:var(--surface,#fff)}.ds-section-head::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:repeating-linear-gradient(to right,var(--editorial-rule,#D4D4D4) 0 10px,transparent 10px 16px)}.ds-section-head h2{margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:28px;line-height:34px;font-weight:500;letter-spacing:-.02em;color:var(--editorial-ink,#111)}.ds-section-link{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:12px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--editorial-muted,#707070);text-decoration:none;white-space:nowrap;transition:color 150ms ease}.ds-section-link svg{transition:transform 150ms ease}.ds-section-link:hover{color:var(--editorial-accent,#4263EB)}.ds-section-link:hover svg{transform:translateX(3px)}"
+    },
+    {
+      "name": "Pull Quote",
+      "kind": "custom",
+      "refersTo": "editorial-quote",
+      "description": "Italic Inter Tight 28/36 statement with an em-dashed mono cite; the home philosophy row and the about quote.",
+      "html": "<blockquote class=\"ds-quote\"><p>A living archive of explorations, experiments, and everything in between.</p><cite>Lab philosophy</cite></blockquote>",
+      "css": ".ds-quote{margin:0;padding:64px}.ds-quote p{margin:0;font-family:'Inter Tight',Inter,sans-serif;font-size:28px;line-height:36px;font-weight:500;font-style:italic;letter-spacing:-.02em;color:var(--editorial-ink,#111);text-wrap:balance;max-width:28ch}.ds-quote cite{display:block;margin-top:16px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:12px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:var(--editorial-muted,#707070)}.ds-quote cite::before{content:'\\2014\\00a0'}"
+    },
+    {
+      "name": "Outline (On this page)",
+      "kind": "nav",
+      "refersTo": "editorial-icon-button",
+      "description": "Sticky article outline on a 1px rail; 12/16 muted links, h3s indented, active link and rail segment in Lab Blue.",
+      "html": "<nav class=\"ds-toc\"><p class=\"ds-toc-title\">On this page</p><ul><li><a href=\"#\">Why streaming replicas</a></li><li><a class=\"active\" href=\"#\">Cluster topology</a></li><li><a class=\"h3\" href=\"#\">Failover</a></li></ul></nav>",
+      "css": ".ds-toc{font-family:Inter,-apple-system,sans-serif}.ds-toc-title{margin:0 0 14px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:12px;line-height:16px;letter-spacing:.3px;text-transform:uppercase;color:var(--editorial-text,#262626);font-weight:500}.ds-toc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-left:1px solid var(--editorial-rule,#D4D4D4)}.ds-toc a{position:relative;display:block;padding:5px 0 5px 12px;font-size:12px;line-height:16px;color:var(--editorial-muted,#707070);text-decoration:none;transition:color 150ms ease}.ds-toc a.h3{padding-left:24px}.ds-toc a::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:1px;background:var(--editorial-accent,#4263EB);transform:scaleY(0);transform-origin:top;transition:transform 150ms ease}.ds-toc a:hover{color:var(--editorial-ink,#111)}.ds-toc a.active{color:var(--editorial-accent,#4263EB)}.ds-toc a.active::before{transform:scaleY(1)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Drafting Sheet",
+    "overview": "sushi.lab is one white sheet of drafting paper, and since 2026-09-12 every page is drawn on it. The blog's editorial world, modelled on blog.cloudflare.com and pinned by the user fonts included, is now the whole site: a 1440px frame edged by dashed hairlines, a dotted grid in the margins, rules that bleed past the frame and mark each crossing with a small hollow square, light framed code, and a single blue. Structure is drawn, never lifted; the only chromatic voice is Lab Blue, used for position and focus, and everything else is a short ramp of greys on paper. The one indulgence is the home hero: Friedrich's Wanderer collage with the name set in a sweep of era faces, closed by a torn edge that hands off to the sheet.\n\nThree typefaces do all the work. Inter Tight sets headings, titles and pull quotes at 500 and 600; Inter sets everything read at 16/28; JetBrains Mono sets everything that names, dates or categorises, in the header, the footer and the frame alike. Space Grotesk and Space Mono are gone; the old boundary between \"site\" and \"blog\" fonts no longer exists because there is no longer a surface outside the editorial world except the header, footer and collage.\n\nThe whole system has two colour modes. Every surface, text, rule and editorial token in `variables.css` carries a light value and a dark value under `:root[data-theme=\"dark\"]`; the roles, type, shapes and components do not change, only the ink and the paper swap. Dark mode is near-black paper (`#111111`) with off-white ink (`#F5F5F5`), hairlines pulled down to `#2E2E2E`, the accent lifted to `#7B92F0` for contrast, and code switching from the GitHub-light to the GitHub-dark syntax set on the same light frame. The mode is chosen before first paint (`public/theme-init.js`) and toggled from a 28px circle in the header. A few printed or painted things stay fixed in both modes: the Wanderer collage and the ink type of the overlay header over it, the inline SVG diagram figures, and the external Archify viewers.",
+    "keyCharacteristics": [
+      "Paper and ink in two modes (white/`#111111` and `#111111`/`#F5F5F5`), one blue accent; colour is rare and functional.",
+      "Three typefaces everywhere: Inter Tight (display, 500/600), Inter (body, 400 to 600), JetBrains Mono (labels, dates, code, header and footer navigation).",
+      "Structure drawn with 1px lines: dashed 10/6 gradient rules inside the frame, solid hairlines on the header and footer.",
+      "Small fixed radii: 4px, 6px, a full pill, and circles for the avatar and icon buttons; corners are otherwise square.",
+      "Flat at rest; the only resting shadow floats the fixed back-to-top control.",
+      "Code is light and framed on every page, GitHub-light in the light theme and GitHub-dark in the dark one.",
+      "Monospaced uppercase for metadata, in the header, the footer and every card label."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Lab Blue (`#4263EB` light, `#7B92F0` dark) is the only chromatic accent for text, focus and state. It marks position (active outline item, focus ring, hover underline) and never fills a surface larger than a 2px rule or an underline, except as the 4% wash behind a comparison verdict.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light Code Rule",
+        "body": "Code is a white framed block on every page: `--surface` fill, 1px `drafting-rule`, 6px radius, JetBrains Mono 14/24, GitHub-light syntax in the light theme and GitHub-dark in the dark theme. There is no dark code island; do not paint a code surface with a literal colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Ramp Rule",
+        "body": "Inside `.editorial` (every page body) read the `--editorial-*` greys. The `--surface` / `--text-on-surface` ramp is for the header, footer and hero chrome, which sit outside the frame; they share paper and ink with the frame and nothing else. Do not average the two ramps.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Grounds Rule",
+        "body": "A colour is a token only if `variables.css` gives it both a light value and a `:root[data-theme=\"dark\"]` value; the mode flips from that block and nothing else. The fixed exceptions are printed or painted things: the Wanderer collage and the ink type of the overlay header over it, the inline SVG diagram figures (white paper, `#111111` ink, in both modes), and the external Archify viewers.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Faces Rule",
+        "body": "Inter Tight, Inter and JetBrains Mono are the site's only typefaces, header and footer included. The hero's era faces are a subsetted, page-scoped exception; nothing else loads a fourth family.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pixel Ramp Rule",
+        "body": "Type inside the frame is set in fixed pixel steps measured from the pinned reference (42 / 36 / 32 / 28 / 26 / 24 / 20 / 18 / 16 / 14.4 / 14 / 13 / 12 / 9 and their 768/480 steps; 8px exists only as SVG arrow labels). Use a step from this list. The `--text-*` rem tokens remain for the header and footer chrome and the hero, which sit outside the frame.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Labels Rule",
+        "body": "Anything that names, dates or categorises (not the content itself) is set in JetBrains Mono, uppercase, tracked. Header and footer navigation, card dates, section-head links, quote cites and comparison heads are the cases.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight Ceiling Rule",
+        "body": "Headings in the frame never exceed 600, and titles, section heads, quotes and the post title are 500; the tight face supplies the weight. 700 is reserved for the mono chrome (wordmark, footer titles, watermark) and the hero name.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces are flat at rest. A shadow marks a fixed, floating control and nothing in the page flow. The sticky header is the proof: it separates from the page with a hairline, never a shadow, and over the home collage it has no ground.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Drawn Depth Rule",
+        "body": "Separation is a 1px line first (dashed `drafting-rule` in the frame, solid `hairline` on the header and footer), a tint second (`editorial-zebra`), and a shadow last.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do pull every colour from `variables.css`: the `--editorial-*` ramp inside `.editorial`, the `--surface` / `--text-on-surface` ramp for the header, footer and hero chrome.",
+      "Do keep code light and framed on every page (`--surface`, 1px `drafting-rule`, 6px radius) with the GitHub-light set in the light theme and GitHub-dark under `data-theme=\"dark\"`; map any new highlighter class onto those same values.",
+      "Do set every surface in Inter Tight (headings, 500/600), Inter (body) and JetBrains Mono (labels, dates, code, navigation), reading `--font-display` / `--font-body` / `--font-mono` or their `--editorial-font-*` aliases.",
+      "Do set metadata (dates, roles, categories, navigation, cites) in the monospace, uppercase, tracked; body copy in Inter at 16/28.",
+      "Do build a new section as a `.feed-section-head` on a bleeding rule over `.feed-row` cards, a pull quote, a CTA or an article body; put any element that spans the frame on `.editorial-rule` so it bleeds and gets its corner squares.",
+      "Do draw separation with 1px lines first: dashed 10/6 gradient rules (`--dash-h` / `--dash-v`) in the frame, solid `hairline` on the header and footer.",
+      "Do use Lab Blue for position and focus only: 2px focus outline with 2px offset, active outline mark, link and hover underlines, the accent border and 4% wash of a comparison verdict.",
+      "Do use only 4px, 6px, a full pill or a circle for radii inside the frame, and keep the header, footer and cards square.",
+      "Do pick type sizes inside the frame from the pixel ramp (42 / 36 / 32 / 28 / 26 / 24 / 20 / 18 / 16 / 14.4 / 14 / 13 / 12 / 9) and give both themes a value for any new colour token.",
+      "Do change responsive rhythm at 1200 / 768 / 480, letting the gutter fall back to `--padding-x` at 768 and shrinking the rem scale by token in `variables.css`.",
+      "Do draw diagrams through the `sushi-lab-editorial` skin and frame them in `figure.diagram` like a code block."
+    ],
+    "donts": [
+      "Don't load or set Space Grotesk, Space Mono or any fourth family; the hero's era faces are a subsetted home-hero exception, not a precedent.",
+      "Don't paint a dark code surface, a One Dark palette or any literal colour inside a code block; code is light in the light theme and follows the frame in the dark one.",
+      "Don't reintroduce the removed grammar: sidebars, share rails, hero canvases, dark card grids, violet buttons, coloured tag washes or a second card style; the surface brief's non-goals stand.",
+      "Don't add a resting shadow to anything in the page flow; the fixed back-to-top is the only shadowed element.",
+      "Don't use `border-style: dashed` for a hairline; the dash rhythm is the gradient token.",
+      "Don't hardcode a surface or text hex, and don't add a colour with only a light value; both modes flip from the `variables.css` block.",
+      "Don't theme the Wanderer collage, the overlay header's ink type over it, the inline SVG diagram figures or the Archify viewers; they stay fixed in dark mode.",
+      "Don't introduce a second accent hue for text, state or focus. Lab Blue is the one voice; Signal Green exists only as the copy button's \"copied\" state.",
+      "Don't give the header a shadow, a fill other than paper, or a second row; its only ground is paper with a 1px hairline, and over the home collage it has none.",
+      "Don't exceed weight 600 on a heading inside the frame; the tight face supplies the weight."
+    ]
+  }
+}

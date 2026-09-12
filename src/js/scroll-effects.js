@@ -1,7 +1,7 @@
 /**
  * @file Scroll Effects — all scroll-related behaviors consolidated.
- * @description Manages IntersectionObserver-based scroll animations, parallax blobs,
- * header hide/show, reading progress bar, and TOC active state highlighting.
+ * @description Manages IntersectionObserver-based scroll animations, header
+ * hide/show, reading progress bar, and TOC active state highlighting.
  * Falls back gracefully when IntersectionObserver is unavailable.
  * @module scroll-effects
  */
@@ -14,6 +14,21 @@ const SCROLL_OFFSET = 100;
 
 /** Scroll position (in px) at which TOC heading is considered "current" */
 const TOC_ACTIVE_OFFSET = 120;
+
+/** How long a scripted scroll (outline click, hash jump) keeps the header from hiding, ms. */
+const SCRIPTED_SCROLL_GRACE = 900;
+
+/** Date.now() until which scrolling counts as scripted rather than the reader's. */
+let scriptedScrollUntil = 0;
+
+/**
+ * Tell the header the next scroll is the page's doing (an anchor jump after
+ * async content lands, an outline click), so it stays visible instead of hiding.
+ * @returns {void}
+ */
+export function markScriptedScroll() {
+  scriptedScrollUntil = Date.now() + SCRIPTED_SCROLL_GRACE;
+}
 
 /**
  * Initialize scroll-triggered reveal animations using IntersectionObserver.
@@ -98,69 +113,39 @@ export function initScrollAnimations() {
 }
 
 /**
- * Initialize parallax effect on blobs with `[data-parallax]` attribute.
- * Moves blobs vertically based on scroll position with rAF throttling.
- * @returns {void}
- */
-export function initParallaxBlobs() {
-  const blobs = document.querySelectorAll('.blob[data-parallax]');
-  if (blobs.length === 0) return;
-
-  let ticking = false;
-
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      requestAnimationFrame(() => {
-        const scrollY = window.scrollY;
-        blobs.forEach(blob => {
-          const speed = parseFloat(blob.dataset.parallax) || 0.1;
-          const rect = blob.closest('section, .hero, .post-hero, .blog-preview, .projects-preview')?.getBoundingClientRect();
-          if (rect && rect.bottom > 0 && rect.top < window.innerHeight) {
-            const yOffset = scrollY * speed;
-            blob.style.transform = `translateY(${yOffset}px)`;
-          }
-        });
-        ticking = false;
-      });
-      ticking = true;
-    }
-  });
-}
-
-/**
- * Initialize header hide/show behavior on scroll.
- * Hides the header when scrolling down past threshold, shows on scroll up.
- * Adds shadow class when page is scrolled.
+ * Drive the site header's scroll states: `.is-hidden` while scrolling down past
+ * HEADER_HIDE_THRESHOLD (back on any upward scroll), and on a `[data-overlay]`
+ * header `.is-solid` once the page's `.hero` has scrolled out from under it.
  * @returns {void}
  */
 export function initHeaderScroll() {
-  const header = document.querySelector('.header');
+  const header = document.querySelector('.site-header');
   if (!header) return;
 
-  let lastScrollY = 0;
+  const overlaidHero = header.hasAttribute('data-overlay') ? document.querySelector('.hero') : null;
+  let lastScrollY = window.scrollY;
   let ticking = false;
+
+  const update = () => {
+    const y = window.scrollY;
+    // A jump the page made for the reader (outline click, #hash) must not take the bar away.
+    const readerScrolledDown = y > lastScrollY && Date.now() > scriptedScrollUntil;
+    header.classList.toggle('is-hidden', y > HEADER_HIDE_THRESHOLD && readerScrolledDown);
+    if (overlaidHero) {
+      header.classList.toggle('is-solid', overlaidHero.getBoundingClientRect().bottom <= header.offsetHeight);
+    }
+    lastScrollY = y;
+    ticking = false;
+  };
 
   window.addEventListener('scroll', () => {
     if (!ticking) {
-      requestAnimationFrame(() => {
-        const currentScrollY = window.scrollY;
-
-        // Add shadow when scrolled
-        header.classList.toggle('header-scrolled', currentScrollY > 10);
-
-        // Hide/show based on scroll direction
-        if (currentScrollY > HEADER_HIDE_THRESHOLD && currentScrollY > lastScrollY) {
-          header.classList.add('header-hidden');
-        } else {
-          header.classList.remove('header-hidden');
-        }
-
-        lastScrollY = currentScrollY;
-        ticking = false;
-      });
+      requestAnimationFrame(update);
       ticking = true;
     }
-  });
+  }, { passive: true });
+  window.addEventListener('hashchange', markScriptedScroll);
+  update();
 }
 
 /**
@@ -174,8 +159,8 @@ export function initReadingProgress() {
 
   window.addEventListener('scroll', () => {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrolled = (window.scrollY / docHeight) * 100;
-    progressBar.style.width = `${Math.min(scrolled, 100)}%`;
+    const scrolled = Math.min(window.scrollY / docHeight, 1);
+    progressBar.style.transform = `scaleX(${scrolled})`;
   });
 }
 
@@ -199,7 +184,7 @@ export function initTocHighlight() {
 
   if (headings.length === 0) return;
 
-  window.addEventListener('scroll', () => {
+  const update = () => {
     let current = headings[0];
     for (const h of headings) {
       if (h.el.getBoundingClientRect().top <= TOC_ACTIVE_OFFSET) {
@@ -208,7 +193,11 @@ export function initTocHighlight() {
     }
     tocLinks.forEach(l => l.classList.remove('active'));
     current.link.classList.add('active');
-  });
+  };
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('hashchange', () => requestAnimationFrame(update));
+  update();
 }
 
 /**
@@ -221,6 +210,7 @@ export function initSmoothScroll() {
   tocLinks.forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
+      markScriptedScroll();
       const targetId = link.getAttribute('href').slice(1);
       const target = document.getElementById(targetId);
       if (target) {

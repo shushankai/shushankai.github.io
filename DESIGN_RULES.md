@@ -98,13 +98,15 @@ Used in `three-setup.js` for the background fluid animation. These cycle and ble
 
 | Token | Stack | Usage |
 |---|---|---|
-| `--font-body` | `'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif` | All body text, headings, UI elements |
-| `--font-mono` | `'Space Mono', 'Fira Code', monospace` | Labels, code, tags, quotes, CTAs |
+| `--font-body` | `'Inter', -apple-system, BlinkMacSystemFont, sans-serif` | Body text, descriptions, UI copy |
+| `--font-display` | `'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif` | Headings, titles, pull quotes (weights 500/600) |
+| `--font-mono` | `'JetBrains Mono', 'Fira Code', monospace` | Labels, dates, code, header nav, footer |
 
-Load from Google Fonts:
+The `--editorial-font-{display,body,mono}` tokens alias these three. Load from Google Fonts:
 ```
-Space Grotesk: 300, 400, 500, 600, 700
-Space Mono: 400, 700
+Inter Tight: 500, 600, italic 500
+Inter: 400, 500, 600
+JetBrains Mono: 400, 500, 700
 ```
 
 ### Font Sizes

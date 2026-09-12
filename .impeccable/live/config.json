@@ -1,0 +1,17 @@
+{
+  "files": [
+    "index.html",
+    "about/index.html",
+    "blog/*.html",
+    "projects/index.html",
+    "tutorials/*.html"
+  ],
+  "exclude": [
+    "blog/posts/**",
+    "dist/**",
+    "public/**"
+  ],
+  "insertBefore": "</body>",
+  "commentSyntax": "html",
+  "cspChecked": true
+}

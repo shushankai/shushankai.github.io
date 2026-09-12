@@ -13,89 +13,124 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@thisisshushank">
   <meta name="theme-color" content="#FFFFFF">
+  <script src="/theme-init.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/css/variables.css">
   <link rel="stylesheet" href="/src/css/reset.css">
   <link rel="stylesheet" href="/src/css/base.css">
   <link rel="stylesheet" href="/src/css/components.css">
   <link rel="stylesheet" href="/src/css/animations.css">
-  <link rel="stylesheet" href="/src/css/blog.css">
+  <link rel="stylesheet" href="/src/css/editorial.css">
 </head>
 <body>
-  <!-- Reading Progress Bar -->
-  <div class="reading-progress"></div>
-
-  <!-- Header -->
-
-  <!-- Post Hero -->
-  <section class="post-hero">
-    <div class="container">
-      <a href="/blog/" class="post-back-link" data-animate="fade-up">
-        <i data-lucide="arrow-left"></i> Back to Blog
-      </a>
-      <div class="post-tags" id="post-tags" data-animate="fade-up" data-delay="50"></div>
-      <h1 class="post-title" id="post-title" data-animate="fade-up" data-delay="100">Loading...</h1>
-      <div class="post-bio-area" data-animate="fade-up" data-delay="200">
-        <div class="post-connector" aria-hidden="true"></div>
-        <p class="post-subtitle" id="post-subtitle"></p>
-        <div class="post-hero-divider"></div>
-        <div class="post-author-row">
-          <div class="post-avatar">
-            <div style="width:100%;height:100%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:white;font-size:1.2rem;">SS</div>
-          </div>
-          <div class="post-author-info">
-            <span class="post-author-name" id="post-author">Shushank Singh</span>
-            <div class="post-author-meta" id="post-meta"></div>
-          </div>
+  <!--
+    DIRECTION CONTRACT — blog post (Read)
+    THESIS: The article is the product. A drafting-sheet frame holds one long, code-heavy
+    read; wayfinding lives in the margins, never on top of the text. Refuses the dark
+    editorial hero and gradient-thumbnail card habit the site used before.
+    OWN-WORLD: blog.cloudflare.com canon, user-pinned. Inter Tight display, Inter body,
+    JetBrains Mono uppercase meta. White frame, dashed hairline rules, dotted grid margins,
+    light framed code, 4/6px radii, sushi.lab blue as the only color.
+    STORY: Date, title, length at a glance; skim the outline; read; copy code.
+    FIRST VIEWPORT: crumbs bar; two columns — 800px article with mono date, 42px title,
+    author, meta, code and tables breaking out wider; sticky "On this page" right.
+    FORM: canon (standing exit), user-pinned; no seed rolled.
+    FINISH: unreviewed and undocumented is unfinished; this build ends with the finish
+    review, the verdict, and DESIGN.md
+  -->
+  <div class="editorial">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="/" class="site-header-brand">sushi<span class="logo-dot">.</span>lab</a>
+        <div class="site-header-right">
+          <nav class="site-header-nav" aria-label="Primary">
+            <a href="/blog/" aria-current="page">Blog</a>
+            <a href="/tutorials/">Tutorials</a>
+            <a href="/projects/">Projects</a>
+            <a href="/about/">About</a>
+          </nav>
+          <button type="button" class="site-header-theme" data-theme-toggle aria-label="Switch to dark theme">
+            <i data-lucide="moon"></i><i data-lucide="sun"></i>
+          </button>
         </div>
       </div>
+    </header>
+
+    <div class="editorial-frame">
+      <nav class="post-crumbs editorial-rule" aria-label="Breadcrumb">
+        <a href="/blog/"><i data-lucide="house"></i> Blog</a>
+        <i data-lucide="chevron-right" class="crumb-sep"></i>
+        <div class="editorial-pills" id="post-crumb-tags"></div>
+      </nav>
+
+      <div class="post-grid editorial-rule">
+        <article class="post-main">
+          <header class="post-hero">
+            <p class="editorial-label" id="post-date"></p>
+            <h1 class="post-title" id="post-title">Loading…</h1>
+            <div class="editorial-author">
+              <span class="editorial-avatar" aria-hidden="true">SS</span>
+              <span>Shushank Singh</span>
+            </div>
+            <div class="post-meta">
+              <span class="editorial-label" id="post-readtime"></span>
+              <button type="button" class="editorial-label" id="copy-url" aria-label="Copy the link to this post">
+                <i data-lucide="link"></i> <span>Copy URL</span>
+              </button>
+            </div>
+            <div id="post-cover-slot"></div>
+          </header>
+
+          <div class="article-body" id="post-body"></div>
+
+          <footer class="post-end" id="post-end" hidden>
+            <div class="post-end-group" id="post-tags-group">
+              <p class="editorial-label">Related tags</p>
+              <div class="editorial-pills" id="post-tags"></div>
+            </div>
+            <div class="post-end-group">
+              <p class="editorial-label">Follow</p>
+              <div class="post-follow">
+                <span class="editorial-author">
+                  <span class="editorial-avatar" aria-hidden="true">SS</span>
+                  <span>Shushank Singh</span>
+                </span>
+                <a class="editorial-icon-btn" href="https://github.com/shushankai" target="_blank" rel="noopener" aria-label="GitHub">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg>
+                </a>
+                <a class="editorial-icon-btn" href="https://x.com/thisisshushank" target="_blank" rel="noopener" aria-label="X (Twitter)">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                </a>
+                <a class="editorial-icon-btn" href="https://www.linkedin.com/in/shushank-singh-251943201" target="_blank" rel="noopener" aria-label="LinkedIn">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z"/></svg>
+                </a>
+              </div>
+            </div>
+          </footer>
+        </article>
+
+        <aside class="post-toc" id="post-toc" aria-label="On this page">
+          <div class="post-toc-inner">
+            <button type="button" class="editorial-label post-toc-toggle" id="post-toc-toggle" aria-expanded="false" aria-controls="post-toc-list">
+              On this page <i data-lucide="chevron-down"></i>
+            </button>
+            <nav class="toc-list" id="post-toc-list"></nav>
+          </div>
+        </aside>
+      </div>
+
+      <section class="post-more" id="post-more" hidden aria-label="More posts">
+        <div class="feed-row feed-row-3" id="post-more-list"></div>
+      </section>
+
     </div>
-  </section>
-
-  <!-- Post Content Layout -->
-  <div class="post-layout container">
-    <!-- Main Article -->
-    <article class="article-body" id="post-body">
-      <!-- Populated by JS -->
-    </article>
-
-    <!-- Sidebar -->
-    <aside class="post-sidebar" data-animate="slide-left" data-delay="200">
-      <div class="toc-card" id="post-toc">
-        <h3 class="toc-title"><i data-lucide="list"></i> Table of Contents</h3>
-        <nav class="toc-list" id="post-toc-list">
-          <!-- Populated by JS -->
-        </nav>
-      </div>
-
-      <div class="share-card">
-        <h3 class="share-card-title">Share this article</h3>
-        <div class="share-icons">
-          <a href="#" class="share-icon" id="share-twitter" aria-label="Share on Twitter">
-            <i data-lucide="twitter"></i>
-          </a>
-          <a href="#" class="share-icon" id="share-linkedin" aria-label="Share on LinkedIn">
-            <i data-lucide="linkedin"></i>
-          </a>
-          <a href="#" class="share-icon" id="share-copy" aria-label="Copy link">
-            <i data-lucide="link"></i>
-          </a>
-          <a href="#" class="share-icon" id="share-email" aria-label="Share via email">
-            <i data-lucide="mail"></i>
-          </a>
-        </div>
-      </div>
-
-      <div id="substack-card" style="display: none;">
-        <a href="#" id="substack-link" target="_blank" rel="noopener" class="btn btn-outline" style="width: 100%; justify-content: center; gap: var(--space-2);">
-          <i data-lucide="external-link"></i> View on Substack
-        </a>
-      </div>
-
-    </aside>
   </div>
+
+  <button type="button" class="editorial-icon-btn back-to-top" id="back-to-top" aria-label="Back to top">
+    <i data-lucide="arrow-up"></i>
+  </button>
 
   <!-- Footer -->
   <footer class="footer">
@@ -153,7 +188,12 @@
 
   <script type="module" src="/src/js/main.js"></script>
   <script type="module">
-    const TAG_CLASSES = ['tag-accent', 'tag-purple', 'tag-green', 'tag-yellow', 'tag-default'];
+    import { initTocHighlight, initSmoothScroll, markScriptedScroll } from '/src/js/scroll-effects.js';
+
+    const SITE_NAME = 'sushi.lab';
+    const AUTHOR = 'Shushank Singh';
+    const MORE_POSTS = 3;
+    const BACK_TO_TOP_AFTER = 600;
 
     /** Escape HTML entities to prevent XSS in dynamic content */
     function esc(str) {
@@ -162,140 +202,195 @@
       return el.innerHTML;
     }
 
-    async function loadPost() {
-      const params = new URLSearchParams(window.location.search);
-      const slug = params.get('slug');
+    function formatDate(iso) {
+      return iso
+        ? new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+        : '';
+    }
 
-      // Validate slug format
+    function tagPills(tags) {
+      return (tags || []).map(t =>
+        `<a class="editorial-pill" href="/blog/?tag=${encodeURIComponent(t)}">${esc(t)}</a>`
+      ).join('');
+    }
+
+    function setMeta(selector, attr, value) {
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        const [name, key] = selector.replace(/^meta\[/, '').replace(/\]$/, '').split('=');
+        el.setAttribute(name, key.replace(/"/g, ''));
+        document.head.appendChild(el);
+      }
+      el.setAttribute(attr, value);
+    }
+
+    /** Copy text, then run onDone(true|false). */
+    function copyText(text, onDone) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => onDone(true)).catch(() => onDone(false));
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { /* unsupported */ }
+      document.body.removeChild(ta);
+      onDone(ok);
+    }
+
+    /** Build the outline from the article's h2/h3 (ids come from the build). */
+    function renderToc(body) {
+      const headings = body.querySelectorAll('h2[id], h3[id]');
+      const toc = document.getElementById('post-toc');
+      if (!headings.length) {
+        toc.hidden = true;
+        return;
+      }
+      document.getElementById('post-toc-list').innerHTML = Array.from(headings).map((h, i) => {
+        const label = h.textContent.trim().replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+        const level = h.tagName === 'H3' ? ' toc-link-h3' : '';
+        return `<a href="#${esc(h.id)}" class="toc-link${level}${i === 0 ? ' active' : ''}">${esc(label)}</a>`;
+      }).join('');
+      initTocHighlight();
+      initSmoothScroll();
+    }
+
+    async function renderMorePosts(currentSlug) {
+      const res = await fetch('/blog/_posts.json');
+      const others = (await res.json()).filter(p => p.slug !== currentSlug).slice(0, MORE_POSTS);
+      if (!others.length) return;
+      document.getElementById('post-more-list').innerHTML = others.map(p => `
+        <article class="feed-card">
+          <div class="feed-card-text">
+            <p class="editorial-label">${esc(formatDate(p.date))}</p>
+            <h2><a href="/blog/post.html?slug=${encodeURIComponent(p.slug)}">${esc(p.title)}</a></h2>
+            <span class="editorial-author"><span class="editorial-avatar" aria-hidden="true">SS</span><span>${esc(AUTHOR)}</span></span>
+          </div>
+        </article>
+      `).join('');
+      document.getElementById('post-more').hidden = false;
+    }
+
+    function showStatus(title, html) {
+      document.getElementById('post-title').textContent = title;
+      document.getElementById('post-body').innerHTML = `<p class="post-status">${html}</p>`;
+      document.getElementById('post-toc').hidden = true;
+    }
+
+    async function loadPost() {
+      const slug = new URLSearchParams(window.location.search).get('slug');
       if (!slug || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
         window.location.href = '/blog/';
         return;
       }
 
-      try {
-        const res = await fetch(`/blog/_rendered/${slug}.json`);
-        if (!res.ok) throw new Error('Post not found');
-        const data = await res.json();
-        const { meta, content } = data;
+      const res = await fetch(`/blog/_rendered/${slug}.json`);
+      if (!res.ok) throw new Error('Post not found');
+      const { meta, content } = await res.json();
+      const url = window.location.href;
 
-        // Update page title
-        document.title = `${meta.title} - sushi.lab`;
+      // Head: title, description, Open Graph, structured data
+      document.title = `${meta.title} - ${SITE_NAME}`;
+      setMeta('meta[name="description"]', 'content', meta.description || meta.title);
+      setMeta('meta[property="og:title"]', 'content', meta.title);
+      setMeta('meta[property="og:description"]', 'content', meta.description || '');
+      setMeta('meta[property="og:url"]', 'content', url);
+      if (meta.coverImage) setMeta('meta[property="og:image"]', 'content', new URL(meta.coverImage, url).href);
 
-        // Update dynamic meta tags for SEO
-        const descMeta = document.querySelector('meta[name="description"]');
-        if (descMeta) descMeta.content = meta.description || meta.title;
-        const ogTitle = document.querySelector('meta[property="og:title"]');
-        if (!ogTitle) { const m = document.createElement('meta'); m.setAttribute('property', 'og:title'); m.content = meta.title; document.head.appendChild(m); }
-        else ogTitle.content = meta.title;
-        const ogDesc = document.querySelector('meta[property="og:description"]');
-        if (!ogDesc) { const m = document.createElement('meta'); m.setAttribute('property', 'og:description'); m.content = meta.description || ''; document.head.appendChild(m); }
-        else ogDesc.content = meta.description || '';
+      const ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: meta.title,
+        description: meta.description || '',
+        datePublished: meta.date || '',
+        keywords: (meta.tags || []).join(', '),
+        author: { '@type': 'Person', name: AUTHOR },
+        publisher: { '@type': 'Person', name: AUTHOR },
+        url,
+      });
+      document.head.appendChild(ld);
 
-        // Populate hero
-        document.getElementById('post-title').textContent = meta.title;
-        const subtitleTmp = document.createElement('span');
-        subtitleTmp.innerHTML = meta.description || '';
-        document.getElementById('post-subtitle').textContent = subtitleTmp.textContent;
-
-        if (meta.creator) {
-          document.getElementById('post-author').textContent = meta.creator;
-        }
-
-        // Tags (escaped)
-        const tagsEl = document.getElementById('post-tags');
-        tagsEl.innerHTML = (meta.tags || []).map((tag, i) =>
-          `<span class="tag ${TAG_CLASSES[i % TAG_CLASSES.length]}">${esc(tag)}</span>`
-        ).join('');
-
-        // Author meta
-        const dateStr = meta.date ? new Date(meta.date + 'T00:00:00').toLocaleDateString('en-US', {
-          month: 'long', day: 'numeric', year: 'numeric'
-        }) : '';
-        document.getElementById('post-meta').innerHTML = [
-          dateStr ? `<span><i data-lucide="calendar"></i> ${esc(dateStr)}</span>` : '',
-          meta.readTime ? `<span><i data-lucide="clock"></i> ${esc(meta.readTime)}</span>` : ''
-        ].filter(Boolean).join('');
-
-        // Inject HTML content from Substack (already sanitized by build-blog.js)
-        const body = document.getElementById('post-body');
-        body.innerHTML = content || '<p style="color: var(--color-text-muted);">No content available.</p>';
-
-        // Style Substack HTML content to match site design + lazy load images
-        body.querySelectorAll('img').forEach(img => {
-          img.style.maxWidth = '100%';
-          img.style.borderRadius = 'var(--radius-md)';
-          img.style.marginBottom = 'var(--space-6)';
-          img.loading = 'lazy';
-          img.decoding = 'async';
-        });
-
-        // Build TOC from h2 headings in the content
-        const tocList = document.getElementById('post-toc-list');
-        const h2s = body.querySelectorAll('h2');
-        if (h2s.length > 0) {
-          tocList.innerHTML = Array.from(h2s).map((h2, i) => {
-            const id = h2.id || 'section-' + h2.textContent.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
-            h2.id = id;
-            return `<a href="#${esc(id)}" class="toc-link${i === 0 ? ' active' : ''}">${esc(h2.textContent)}</a>`;
-          }).join('');
-        } else {
-          document.getElementById('post-toc').style.display = 'none';
-        }
-
-        // Show "View on Substack" button
-        if (meta.link) {
-          const substackCard = document.getElementById('substack-card');
-          const substackLink = document.getElementById('substack-link');
-          substackLink.href = meta.link;
-          substackCard.style.display = 'block';
-        }
-
-        // Share links
-        const url = window.location.href;
-        const title = meta.title;
-        document.getElementById('share-twitter').href =
-          `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
-        document.getElementById('share-linkedin').href =
-          `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-        document.getElementById('share-email').href =
-          `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`;
-        document.getElementById('share-copy').addEventListener('click', (e) => {
-          e.preventDefault();
-          if (navigator.clipboard) {
-            navigator.clipboard.writeText(url);
-          }
-        });
-
-        // Inject BlogPosting JSON-LD structured data
-        const ld = document.createElement('script');
-        ld.type = 'application/ld+json';
-        ld.textContent = JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'BlogPosting',
-          headline: meta.title,
-          description: meta.description || '',
-          datePublished: meta.date || '',
-          author: { '@type': 'Person', name: meta.creator || 'Shushank Singh' },
-          publisher: { '@type': 'Person', name: 'Shushank Singh' },
-          url: url
-        });
-        document.head.appendChild(ld);
-
-        // Re-init lucide icons
-        if (window.__lucideInit) window.__lucideInit();
-
-      } catch (err) {
-        document.getElementById('post-title').textContent = 'Post Not Found';
-        document.getElementById('post-subtitle').textContent = '';
-        document.getElementById('post-body').innerHTML =
-          `<p style="color: var(--color-text-muted);">Could not load this post. <a href="/blog/">Return to blog.</a></p>`;
+      // Hero
+      document.getElementById('post-date').textContent = formatDate(meta.date);
+      document.getElementById('post-title').textContent = meta.title;
+      document.getElementById('post-readtime').innerHTML = meta.readTime
+        ? `<i data-lucide="clock"></i> ${esc(meta.readTime.replace(/\bmin\b/, 'minute'))}`
+        : '';
+      document.getElementById('post-crumb-tags').innerHTML = tagPills(meta.tags);
+      if (meta.coverImage) {
+        document.getElementById('post-cover-slot').innerHTML =
+          `<figure class="post-cover"><img src="${encodeURI(meta.coverImage)}" alt="${esc(meta.title)}" decoding="async"></figure>`;
       }
+
+      // Body (sanitized at build time by build-blog.js)
+      const body = document.getElementById('post-body');
+      body.innerHTML = content || '<p class="post-status">This post has no content yet.</p>';
+      body.querySelectorAll('img').forEach(img => { img.loading = 'lazy'; img.decoding = 'async'; });
+      body.querySelectorAll('table').forEach(table => {
+        const scroll = document.createElement('div');
+        scroll.className = 'table-scroll';
+        table.replaceWith(scroll);
+        scroll.appendChild(table);
+      });
+
+      // Wayfinding
+      renderToc(body);
+      const end = document.getElementById('post-end');
+      end.hidden = false;
+      if (meta.tags && meta.tags.length) {
+        document.getElementById('post-tags').innerHTML = tagPills(meta.tags);
+      } else {
+        document.getElementById('post-tags-group').hidden = true;
+      }
+
+      if (window.__lucideInit) window.__lucideInit();
+
+      // The content arrived after load, so honour a #section link ourselves.
+      if (window.location.hash) {
+        const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+        if (target) {
+          markScriptedScroll();
+          target.scrollIntoView({ behavior: 'instant', block: 'start' }); // not smooth: a jump, not an animation
+          window.dispatchEvent(new Event('scroll')); // sync the outline's active item
+        }
+      }
+
+      renderMorePosts(meta.slug).catch(() => { /* the article stands on its own */ });
     }
+
+    document.getElementById('copy-url').addEventListener('click', (e) => {
+      const label = e.currentTarget.querySelector('span');
+      copyText(window.location.href, (ok) => {
+        const original = label.textContent;
+        label.textContent = ok ? 'Copied' : 'Copy failed';
+        setTimeout(() => { label.textContent = original; }, 2000);
+      });
+    });
+
+    // Narrow screens collapse the outline behind its label; wide screens ignore the state.
+    const tocToggle = document.getElementById('post-toc-toggle');
+    tocToggle.addEventListener('click', () => {
+      const open = document.getElementById('post-toc').classList.toggle('is-open');
+      tocToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    // Back to top: appears once the hero has scrolled away.
+    const backToTop = document.getElementById('back-to-top');
+    backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    window.addEventListener('scroll', () => {
+      backToTop.classList.toggle('is-visible', window.scrollY > BACK_TO_TOP_AFTER);
+    }, { passive: true });
 
     loadPost().catch(err => {
       console.error('[sushi.lab] Failed to load post:', err);
-      document.getElementById('post-body').innerHTML =
-        '<p style="color: var(--color-text-muted);">An error occurred loading this post. Please try refreshing the page.</p>';
+      showStatus('Post not found', 'This post could not be loaded. <a href="/blog/">Return to the blog.</a>');
     });
   </script>
 </body>
