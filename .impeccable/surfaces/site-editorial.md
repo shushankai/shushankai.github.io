@@ -40,7 +40,7 @@ on black.
   outline from h2 + h3, related tags, follow, three-up "More tutorials". Code cells are the
   blog's light framed block with the execution number `[n]` in the top band and an
   icon-only copy button; outputs hang beneath in the same frame on the paper zebra tint.
-- **Home:** a name-only masthead (h1 "Shushank Singh"); pull quote in italic Inter Tight → "Latest articles" /
+- **Home:** a greeting masthead (h1 "Yo I'm Shushank" + "Welcome to my digital playground"); pull quote in italic Inter Tight → "Latest articles" /
   "Tutorials" / "Recent work", each a section head (h2 + mono "View all" link) over one
   two-up row filled from the same JSON as the listings → closing CTA with three pills. No
   hand-authored cards.

@@ -66,7 +66,8 @@ and unafraid of ASCII diagrams and long code listings.
   code, notebook outputs and diagrams kept as ink on white paper, and the dark theme is
   true black. Lucide icons. The home page has no hero: the Wanderer collage was removed at
   the user's request on 2026-11-27, and the page opens on the editorial frame with the
-  name as its h1, then the pull quote.
+  greeting "Yo I'm Shushank / Welcome to my digital playground" as its masthead, then the
+  pull quote.
 - **Editorial reference (binding, decided 2026-09-11, extended site-wide 2026-09-12):**
   the blog listing and post pages are modeled on blog.cloudflare.com as closely as
   possible, fonts included (Inter Tight display, Inter body, JetBrains Mono for code and
