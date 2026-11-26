@@ -65,10 +65,11 @@
   --editorial-frame: 1440px;
 
   /* ---------- Paper ----------
-     Printed matter: code blocks, notebook outputs and diagram figures. On the
-     blue page they stay ink on white paper, exactly as on the old white page,
-     so the GitHub-light syntax palette keeps its contrast. editorial.css maps the
-     editorial ramp onto these inside those elements. */
+     Printed matter (code blocks, notebook outputs, diagram figures) and the
+     reading sheet of a blog post or notebook. On the blue page they are ink on
+     white paper, exactly as on the old white page, so long reads are easy on the
+     eyes and the GitHub-light syntax palette keeps its contrast. editorial.css
+     maps the editorial ramp onto these inside those elements. */
   --paper: #FFFFFF;
   --paper-ink: #111111;
   --paper-text: #262626;
@@ -76,6 +77,7 @@
   --paper-muted: #707070;
   --paper-rule: #D4D4D4;
   --paper-zebra: rgba(17, 17, 17, 0.03);
+  --paper-chip: #E9E9E9;
   --paper-accent: #4263EB;
   --paper-accent-ink: #FFFFFF;
 
@@ -189,6 +191,7 @@
   --paper-muted: var(--editorial-muted);
   --paper-rule: var(--editorial-rule);
   --paper-zebra: var(--editorial-zebra);
+  --paper-chip: var(--editorial-chip);
   --paper-accent: var(--color-accent);
   --paper-accent-ink: var(--text-on-surface-inverse);
 

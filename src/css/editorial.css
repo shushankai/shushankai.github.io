@@ -160,17 +160,43 @@
 .editorial {
   font-family: var(--editorial-font-body);
   color: var(--editorial-text);
-  /* Dashed hairlines drawn as gradients so dash length and gap are ours to set;
-     a `dashed` border fixes both at ~3px. Use as background-image, 1px thick. */
-  --dash-period: calc(var(--editorial-dash) + var(--editorial-dash-gap));
-  --dash-h: repeating-linear-gradient(to right, var(--editorial-rule) 0 var(--editorial-dash), transparent var(--editorial-dash) var(--dash-period));
-  --dash-v: repeating-linear-gradient(to bottom, var(--editorial-rule) 0 var(--editorial-dash), transparent var(--editorial-dash) var(--dash-period));
   /* Dotted drafting grid in the margins; the frame paints solid over it. */
   background-color: var(--surface);
   background-image: radial-gradient(var(--editorial-rule-soft) 1px, transparent 1.2px);
   background-size: 18px 18px;
   background-position: 9px 9px;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Paper: printed matter (code blocks, notebook outputs, diagram figures) and the
+   reading sheet of a post or notebook (.post-grid) read the paper tokens instead of
+   the page ramp. On the blue page that is ink on white paper, so long reads and code
+   are calm and keep their contrast; on black, paper is the page itself. */
+.editorial .post-grid,
+.editorial :is(.code-block, .nb-output),
+.editorial .article-body figure.diagram {
+  --surface: var(--paper);
+  --editorial-ink: var(--paper-ink);
+  --editorial-text: var(--paper-text);
+  --editorial-body: var(--paper-body);
+  --editorial-muted: var(--paper-muted);
+  --editorial-rule: var(--paper-rule);
+  --editorial-zebra: var(--paper-zebra);
+  --editorial-chip: var(--paper-chip);
+  --editorial-accent: var(--paper-accent);
+  --text-on-surface-inverse: var(--paper-accent-ink);
+}
+
+/* Dashed hairlines drawn as gradients so dash length and gap are ours to set; a
+   `dashed` border fixes both at ~3px. Use as background-image, 1px thick. Declared on
+   the paper scopes as well, so their dashes take the paper rule colour. */
+.editorial,
+.editorial .post-grid,
+.editorial :is(.code-block, .nb-output),
+.editorial .article-body figure.diagram {
+  --dash-period: calc(var(--editorial-dash) + var(--editorial-dash-gap));
+  --dash-h: repeating-linear-gradient(to right, var(--editorial-rule) 0 var(--editorial-dash), transparent var(--editorial-dash) var(--dash-period));
+  --dash-v: repeating-linear-gradient(to bottom, var(--editorial-rule) 0 var(--editorial-dash), transparent var(--editorial-dash) var(--dash-period));
 }
 
 .editorial ::selection {
@@ -621,6 +647,7 @@ button.editorial-pill:hover {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   align-items: stretch;
+  background: var(--surface);
 }
 
 .post-main {
@@ -945,21 +972,6 @@ button.editorial-pill:hover {
 .editorial .article-body > img {
   width: min(var(--editorial-wide), 100%);
   max-width: none;
-}
-
-/* Printed matter reads the paper tokens instead of the page ramp: on the blue page
-   that is the original ink-on-white look, on black it is the page itself. */
-.editorial :is(.code-block, .nb-output),
-.editorial .article-body figure.diagram {
-  --surface: var(--paper);
-  --editorial-ink: var(--paper-ink);
-  --editorial-text: var(--paper-text);
-  --editorial-body: var(--paper-body);
-  --editorial-muted: var(--paper-muted);
-  --editorial-rule: var(--paper-rule);
-  --editorial-zebra: var(--paper-zebra);
-  --editorial-accent: var(--paper-accent);
-  --text-on-surface-inverse: var(--paper-accent-ink);
 }
 
 /* Fenced code: light framed block with a floating copy button */

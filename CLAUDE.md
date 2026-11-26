@@ -309,9 +309,11 @@ the post loads and injects `BlogPosting` JSON-LD. `public/robots.txt` is committ
 ## Key Conventions
 
 - **Two themes, one token block each.** Light is blue (`#0000FF` ground, white ink, white
-  accent); dark is true black (`#000000`). Code blocks, notebook outputs and diagram figures
-  are printed matter: `editorial.css` points their editorial ramp at the `--paper*` tokens,
-  which keep the original ink-on-white look on the blue page and alias the page ramp on black.
+  accent); dark is true black (`#000000`). Code blocks, notebook outputs, diagram figures and
+  the reading sheet of a post or notebook (`.post-grid`: article + outline) are paper:
+  `editorial.css` points their editorial ramp (and the dash gradients) at the `--paper*`
+  tokens, which give ink on white on the blue page (saturated blue behind long prose strains
+  the eyes) and alias the page ramp on black. Header, crumbs, "more" row and footer stay blue.
   `variables.css` defines the light values on
   `:root` and the dark ones on `:root[data-theme="dark"]` (surface palette, legacy
   `--color-text-*`, code surfaces, `--editorial-*`, shadows). `public/theme-init.js` runs

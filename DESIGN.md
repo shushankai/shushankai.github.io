@@ -353,7 +353,8 @@ light theme is blue: a `#0000FF` ground with white ink, every text step at 4.5:1
 it, and white as the accent, because no blue can show on that ground. The dark theme is a
 true black ground (`#000000`) with off-white ink (`#F5F5F5`), rules pulled down to `#2A2A2A`,
 and the accent lifted to `#7B92F0`. Printed matter (code blocks, notebook outputs, diagram
-figures) reads its own `--paper-*` tokens: on the blue page it stays ink on white paper in the
+figures) and the reading sheet of a post or notebook (`.post-grid`, article plus outline, so
+long prose never sits on saturated blue) read their own `--paper-*` tokens: on the blue page it stays ink on white paper in the
 original light ramp (`#111111` on `#FFFFFF`, Lab Blue `#4263EB`, GitHub-light syntax), and in
 the dark theme the paper tokens alias the page's own ramp, so code sits on black with
 GitHub-dark syntax. The mode is chosen before first paint (`public/theme-init.js`) and toggled
