@@ -184,6 +184,7 @@
   --editorial-zebra: var(--paper-zebra);
   --editorial-chip: var(--paper-chip);
   --editorial-accent: var(--paper-accent);
+  --surface-inverse: var(--paper-ink);
   --text-on-surface-inverse: var(--paper-accent-ink);
 }
 
