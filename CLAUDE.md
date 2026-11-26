@@ -210,8 +210,8 @@ detail page, so their title is not a link and the "View code" / "Live demo" pill
 
 ### Home Page
 
-No hero: the page opens straight into the editorial frame with a `.feed-masthead`
-greeting (h1 "Yo I'm Shushank", one line "Welcome to my digital playground") → pull quote → "Latest articles" → "Tutorials" →
+No hero: the page opens straight into the editorial frame with a centred `.feed-masthead.feed-masthead-greeting`
+(h1 "Yo I'm Shushank", a 16px line "Welcome to my digital playground") → pull quote → "Latest articles" → "Tutorials" →
 "Recent work" → CTA. The Wanderer collage hero, its parallax module, layer
 images and the `tools/hero-layers/` pipeline were removed at the user's request in
 November 2026; do not bring back an image hero. Each content section
