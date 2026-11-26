@@ -61,14 +61,19 @@ and unafraid of ASCII diagrams and long code listings.
 
 - Name: **sushi.lab**. Author byline: Shushank Singh. Social: GitHub `shushankai`,
   X `@thisisshushank`, LinkedIn.
-- Light theme by default with a user-toggled dark theme (decided 2026-09-12); Lucide
-  icons; the Wanderer collage hero on the home page.
+- Light theme by default with a user-toggled dark theme (decided 2026-09-12); since
+  2026-11-27 the light theme is blue (a `#0000FF` ground, white ink, a white accent) with
+  code, notebook outputs and diagrams kept as ink on white paper, and the dark theme is
+  true black. Lucide icons. The home page has no hero: the Wanderer collage was removed at
+  the user's request on 2026-11-27, and the page opens on the editorial frame with the
+  name as its h1, then the pull quote.
 - **Editorial reference (binding, decided 2026-09-11, extended site-wide 2026-09-12):**
   the blog listing and post pages are modeled on blog.cloudflare.com as closely as
   possible, fonts included (Inter Tight display, Inter body, JetBrains Mono for code and
   metadata). On 2026-09-12 the user extended the same world — frame, dashed rules, cards,
   fonts — to the tutorials listing and notebook viewer, the projects listing, the about
-  page and the home page below the hero. Inter / Inter Tight / JetBrains Mono are now the
+  page and the home page (all of it since the hero's removal on 2026-11-27). Inter /
+  Inter Tight / JetBrains Mono are now the
   site's only typefaces, header and footer included; Space Grotesk and Space Mono are gone.
 
 ## Evidence on Hand

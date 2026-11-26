@@ -31,7 +31,7 @@ Reference sheet for maintaining visual consistency across the site. All tokens a
 
 | Token | Hex | Usage |
 |---|---|---|
-| `--color-bg-white` | `#FFFFFF` | Default page background |
+| `--color-bg-white` | `#FFFFFF` | Retired. The page background is now `--surface`: `#0000FF` (light), `#000000` (dark) |
 | `--color-bg-light` | `#F9FAFB` | Alternating sections, card backgrounds |
 | `--color-bg-dark` | `#1A1A1A` | Footer, dark sections |
 | `--color-bg-dark-secondary` | `#2A2A2A` | Dark section cards, footer icon backgrounds |
@@ -351,7 +351,6 @@ src/css/
   components.css   Shared components: header, footer, buttons, cards, tags, blobs,
                    search, sidebar, cursor, mobile nav, literary quotes.
   animations.css   All scroll/hover/transition animations and reduced-motion.
-  home.css         Home page: hero, dark card sections.
   blog.css         Blog listing + post layout.
   projects.css     Projects listing.
   about.css        About page sections.

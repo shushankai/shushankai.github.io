@@ -130,39 +130,7 @@
   transform: scaleX(1);
 }
 
-/* Home: the bar floats over the Wanderer collage (its sky is pale, so ink stays
-   ink) and turns into the solid white bar once the hero has scrolled away. */
-.site-header[data-overlay] {
-  position: fixed;
-  left: 0;
-  right: 0;
-  background: transparent;
-  border-bottom-color: transparent;
-}
-
-.site-header[data-overlay]:not(.is-solid) .site-header-nav a,
-.site-header[data-overlay]:not(.is-solid) .site-header-theme {
-  color: var(--text-on-surface);
-  border-color: rgba(17, 17, 17, 0.3);
-}
-
-/* The collage stays a light painting in both themes, so the overlay keeps ink type */
-:root[data-theme="dark"] .site-header[data-overlay]:not(.is-solid) .site-header-brand,
-:root[data-theme="dark"] .site-header[data-overlay]:not(.is-solid) .site-header-nav a,
-:root[data-theme="dark"] .site-header[data-overlay]:not(.is-solid) .site-header-theme {
-  color: #111111;
-}
-
-:root[data-theme="dark"] .site-header[data-overlay]:not(.is-solid) .site-header-brand .logo-dot {
-  color: #4263EB;
-}
-
-.site-header[data-overlay].is-solid {
-  background: var(--surface);
-  border-bottom-color: var(--surface-border);
-}
-
-/* On blog pages the bar spans the full viewport as a solid white strip above
+/* On blog pages the bar spans the full viewport as a solid strip above
    the drafting frame (no dotted grid beside it); its content aligns to the
    frame's width and gutter. */
 .editorial .site-header-inner {
@@ -267,7 +235,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-align: center;
-  color: #1F1F1F;
+  color: var(--text-on-surface);
   /* Box hugs the line so the plus cursor and the scatter cover the same area
      instead of the full container width. */
   width: fit-content;

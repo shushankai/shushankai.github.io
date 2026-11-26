@@ -206,7 +206,8 @@
   pointer-events: none;
 }
 
-/* The square's stroke matches --editorial-rule (#D4D4D4); a url() cannot read a token. */
+/* Each hollow square is two token-painted layers, a surface-filled 5px square over a
+   rule-coloured 7px one, so the corners follow the theme like everything else. */
 .editorial-rule::after {
   content: '';
   position: absolute;
@@ -216,13 +217,13 @@
   height: 7px;
   z-index: 1;
   pointer-events: none;
-  --editorial-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Crect x='.5' y='.5' width='6' height='6' fill='%23fff' stroke='%23D4D4D4'/%3E%3C/svg%3E");
-  background: var(--editorial-corner) left center / 7px 7px no-repeat,
-              var(--editorial-corner) right center / 7px 7px no-repeat;
-}
-
-:root[data-theme="dark"] .editorial-rule::after {
-  --editorial-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Crect x='.5' y='.5' width='6' height='6' fill='%23111' stroke='%232E2E2E'/%3E%3C/svg%3E");
+  --corner-fill: linear-gradient(var(--surface), var(--surface));
+  --corner-stroke: linear-gradient(var(--editorial-rule), var(--editorial-rule));
+  background:
+    var(--corner-fill) left 1px top 1px / 5px 5px no-repeat,
+    var(--corner-fill) right 1px top 1px / 5px 5px no-repeat,
+    var(--corner-stroke) left top / 7px 7px no-repeat,
+    var(--corner-stroke) right top / 7px 7px no-repeat;
 }
 
 /* Mono uppercase label: dates, "ON THIS PAGE", "RELATED TAGS" */
@@ -936,6 +937,21 @@ button.editorial-pill:hover {
   max-width: none;
 }
 
+/* Printed matter reads the paper tokens instead of the page ramp: on the blue page
+   that is the original ink-on-white look, on black it is the page itself. */
+.editorial :is(.code-block, .nb-output),
+.editorial .article-body figure.diagram {
+  --surface: var(--paper);
+  --editorial-ink: var(--paper-ink);
+  --editorial-text: var(--paper-text);
+  --editorial-body: var(--paper-body);
+  --editorial-muted: var(--paper-muted);
+  --editorial-rule: var(--paper-rule);
+  --editorial-zebra: var(--paper-zebra);
+  --editorial-accent: var(--paper-accent);
+  --text-on-surface-inverse: var(--paper-accent-ink);
+}
+
 /* Fenced code: light framed block with a floating copy button */
 .editorial .code-block {
   position: relative;
@@ -1405,7 +1421,7 @@ section.editorial-quote {
   padding: 16px 20px;
   border: 1px solid var(--editorial-rule);
   border-top: 0;
-  background: var(--editorial-zebra);
+  background: linear-gradient(var(--editorial-zebra), var(--editorial-zebra)), var(--surface);
   font-family: var(--editorial-font-mono);
   font-size: 13px;
   line-height: 20px;
@@ -1416,7 +1432,10 @@ section.editorial-quote {
 }
 
 .nb-output + .nb-output {
-  background: var(--dash-h) left top / 100% 1px no-repeat, var(--editorial-zebra);
+  background:
+    var(--dash-h) left top / 100% 1px no-repeat,
+    linear-gradient(var(--editorial-zebra), var(--editorial-zebra)),
+    var(--surface);
 }
 
 .nb-output:last-child {

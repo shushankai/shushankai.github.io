@@ -65,17 +65,12 @@
   flex-shrink: 0;
 }
 
-/* The icon set is served white; ink it for the light page, leave it in the dark one */
+/* The icon set is served white, which reads on both the blue and the black page */
 .stack-icon {
   display: block;
   width: 24px;
   height: 24px;
   opacity: 0.6;
-  filter: invert(1);
-}
-
-:root[data-theme="dark"] .stack-icon {
-  filter: none;
 }
 
 @keyframes stack-scroll {

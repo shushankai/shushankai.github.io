@@ -21,8 +21,8 @@ margin, with a small hollow square where a rule crosses a frame edge. The site's
 (blue) replaces Cloudflare orange; that is the one deliberate departure so the section
 stays sushi.lab's.
 
-Site header: a full-width white strip above the frame (user asked for no dotted grid beside
-it), content aligned to the frame's gutter.
+Site header: a full-width solid strip on the page surface above the frame (user asked for
+no dotted grid beside it), content aligned to the frame's gutter.
 
 Post page: two columns inside the frame (the reference's share rail and empty left margin
 were both built, then removed at the user's request; do not reinstate). Article column

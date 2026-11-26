@@ -1,55 +1,58 @@
 :root {
   /* Primary text */
-  --color-text-primary: #1A1A1A;
-  --color-text-heading: #1A1A2E;
-  --color-text-secondary: #666666;
-  --color-text-muted: #64748B;
+  --color-text-primary: #F5F7FF;
+  --color-text-heading: #FFFFFF;
+  --color-text-secondary: #D6DAFF;
+  --color-text-muted: #C4C9FF;
 
   /* Accent colors */
-  --color-accent: #4263EB;
-  --color-accent-alt: #3B55D9;
+  --color-accent: #FFFFFF;
+  --color-accent-alt: #E0E4FF;
   --color-green-alt: #059669;
 
   /* ---------- Surface palette ----------
      The page surfaces and the text that sits on them. These were hardcoded
      inline across every stylesheet, which is what made a theme change a
      find-and-replace; defined here, the whole site re-themes from one block.
-     The "inverse" pair is the flipped surface used by hover highlights. */
-  --surface: #FFFFFF;
-  --surface-raised: #F6F6F4;
-  --surface-border: #E6E6E2;
-  --surface-border-strong: #D2D2CC;
-  --surface-inverse: #111111;
+     The "inverse" pair is the flipped surface used by hover highlights.
+     The light theme is blue: a #0000FF ground with white ink (and a white
+     accent, since no blue can show on it), every text step at 4.5:1 or better
+     on --surface. */
+  --surface: #0000FF;
+  --surface-raised: #1F1FFF;
+  --surface-border: #4040FF;
+  --surface-border-strong: #6666FF;
+  --surface-inverse: #FFFFFF;
 
-  --text-on-surface: #111111;
-  --text-on-surface-secondary: #3F3F46;
-  --text-on-surface-muted: #52525B;
-  --text-on-surface-faint: #6B6B73;
-  --text-on-surface-inverse: #FFFFFF;
+  --text-on-surface: #FFFFFF;
+  --text-on-surface-secondary: #E6E8FF;
+  --text-on-surface-muted: #D0D4FF;
+  --text-on-surface-faint: #C4C9FF;
+  --text-on-surface-inverse: #0000FF;
 
   /* Code keeps a dark surface on the light page — the One Dark syntax palette
      below is tuned for it, and a dark block is the clearer accent on paper.
      Anything drawn *inside* a code surface must use these, not --text-on-*. */
 
   /* Bare RGB triple, for the alpha overlays that tint a surface. */
-  --surface-ink-rgb: 17, 17, 17;
+  --surface-ink-rgb: 255, 255, 255;
 
   /* ---------- Editorial palette ----------
      The site's content surfaces (blog, tutorials, projects, about, the home
-     sections below the hero) share one drafting-sheet world modelled on
+     page) share one drafting-sheet world modelled on
      blog.cloudflare.com (see PRODUCT.md, Brand Commitments). Read inside
      `.editorial`; the accent is the site's own. */
   --editorial-font-display: var(--font-display);
   --editorial-font-body: var(--font-body);
   --editorial-font-mono: var(--font-mono);
-  --editorial-ink: #111111;
-  --editorial-text: #262626;
-  --editorial-body: rgba(38, 38, 38, 0.72);
-  --editorial-muted: #707070;
-  --editorial-rule: #D4D4D4;
-  --editorial-rule-soft: #E4E4E4;
-  --editorial-chip: #E9E9E9;
-  --editorial-zebra: rgba(17, 17, 17, 0.03);
+  --editorial-ink: #FFFFFF;
+  --editorial-text: #F0F2FF;
+  --editorial-body: rgba(255, 255, 255, 0.85);
+  --editorial-muted: #C4C9FF;
+  --editorial-rule: #5C5CFF;
+  --editorial-rule-soft: #2E2EFF;
+  --editorial-chip: #2B2BFF;
+  --editorial-zebra: rgba(255, 255, 255, 0.06);
   --editorial-accent: var(--color-accent);
   --editorial-radius-sm: 4px;
   --editorial-radius-md: 6px;
@@ -61,9 +64,24 @@
   --editorial-dash-gap: 6px;   /* gap between dashes */
   --editorial-frame: 1440px;
 
+  /* ---------- Paper ----------
+     Printed matter: code blocks, notebook outputs and diagram figures. On the
+     blue page they stay ink on white paper, exactly as on the old white page,
+     so the GitHub-light syntax palette keeps its contrast. editorial.css maps the
+     editorial ramp onto these inside those elements. */
+  --paper: #FFFFFF;
+  --paper-ink: #111111;
+  --paper-text: #262626;
+  --paper-body: rgba(38, 38, 38, 0.72);
+  --paper-muted: #707070;
+  --paper-rule: #D4D4D4;
+  --paper-zebra: rgba(17, 17, 17, 0.03);
+  --paper-accent: #4263EB;
+  --paper-accent-ink: #FFFFFF;
+
   /* Borders */
-  --color-border: #E5E7EB;
-  --color-border-alt: #E5E5E5;
+  --color-border: #4040FF;
+  --color-border-alt: #4D4DFF;
 
   /* Layout */
   --max-width: 1440px;
@@ -124,7 +142,9 @@
 
 /* ========== DARK THEME ==========
    Set by public/theme-init.js (saved choice, else the system scheme) and the
-   header toggle in main.js. Only tokens change; every component reads them. */
+   header toggle in main.js. Only tokens change; every component reads them.
+   True black: the page is #000 and the raised and rule steps are re-derived so
+   they still separate from it. */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
@@ -136,30 +156,41 @@
   --color-accent: #7B92F0;
   --color-accent-alt: #97AAF5;
 
-  --surface: #111111;
-  --surface-raised: #191919;
-  --surface-border: #262626;
-  --surface-border-strong: #343434;
+  --surface: #000000;
+  --surface-raised: #0D0D0D;
+  --surface-border: #1F1F1F;
+  --surface-border-strong: #2E2E2E;
   --surface-inverse: #F5F5F5;
 
   --text-on-surface: #F5F5F5;
   --text-on-surface-secondary: #D4D4D4;
   --text-on-surface-muted: #A3A3A3;
   --text-on-surface-faint: #8A8A8A;
-  --text-on-surface-inverse: #111111;
+  --text-on-surface-inverse: #000000;
   --surface-ink-rgb: 245, 245, 245;
 
-  --color-border: #262626;
-  --color-border-alt: #2A2A2A;
+  --color-border: #1F1F1F;
+  --color-border-alt: #242424;
 
   --editorial-ink: #F5F5F5;
   --editorial-text: #E5E5E5;
   --editorial-body: rgba(229, 229, 229, 0.72);
   --editorial-muted: #9A9A9A;
-  --editorial-rule: #2E2E2E;
-  --editorial-rule-soft: #262626;
-  --editorial-chip: #262626;
+  --editorial-rule: #2A2A2A;
+  --editorial-rule-soft: #1C1C1C;
+  --editorial-chip: #1A1A1A;
   --editorial-zebra: rgba(255, 255, 255, 0.04);
+
+  /* Paper is the page itself on black: code sits on the page, as it always has. */
+  --paper: var(--surface);
+  --paper-ink: var(--editorial-ink);
+  --paper-text: var(--editorial-text);
+  --paper-body: var(--editorial-body);
+  --paper-muted: var(--editorial-muted);
+  --paper-rule: var(--editorial-rule);
+  --paper-zebra: var(--editorial-zebra);
+  --paper-accent: var(--color-accent);
+  --paper-accent-ink: var(--text-on-surface-inverse);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);

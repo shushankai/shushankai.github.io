@@ -113,16 +113,14 @@ export function initScrollAnimations() {
 }
 
 /**
- * Drive the site header's scroll states: `.is-hidden` while scrolling down past
- * HEADER_HIDE_THRESHOLD (back on any upward scroll), and on a `[data-overlay]`
- * header `.is-solid` once the page's `.hero` has scrolled out from under it.
+ * Drive the site header's scroll state: `.is-hidden` while scrolling down past
+ * HEADER_HIDE_THRESHOLD (back on any upward scroll).
  * @returns {void}
  */
 export function initHeaderScroll() {
   const header = document.querySelector('.site-header');
   if (!header) return;
 
-  const overlaidHero = header.hasAttribute('data-overlay') ? document.querySelector('.hero') : null;
   let lastScrollY = window.scrollY;
   let ticking = false;
 
@@ -131,9 +129,6 @@ export function initHeaderScroll() {
     // A jump the page made for the reader (outline click, #hash) must not take the bar away.
     const readerScrolledDown = y > lastScrollY && Date.now() > scriptedScrollUntil;
     header.classList.toggle('is-hidden', y > HEADER_HIDE_THRESHOLD && readerScrolledDown);
-    if (overlaidHero) {
-      header.classList.toggle('is-solid', overlaidHero.getBoundingClientRect().bottom <= header.offsetHeight);
-    }
     lastScrollY = y;
     ticking = false;
   };

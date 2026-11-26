@@ -110,12 +110,10 @@ isolates Three.js into its own chunk via `manualChunks`.
 | `tutorials/view.html` | Jupyter notebook viewer — the post shell, filled by `notebook-renderer.js` |
 
 Every page loads the same six stylesheets in fixed order (`variables`, `reset`, `base`,
-`components`, `animations`, `editorial`); the home and about pages add `home.css` /
-`about.css`. Every page loads `/src/js/main.js`; the home page adds `home-feed.js`,
+`components`, `animations`, `editorial`); the about page adds `about.css`. Every page loads `/src/js/main.js`; the home page adds `home-feed.js`,
 the notebook viewer `notebook-renderer.js`, and the three listings plus the blog post carry
 an inline module. Since September 2026 **every page is an editorial surface**: the body
-below the header (below the Wanderer collage on the home page) is wrapped in
-`.editorial > .editorial-frame`.
+below the header is wrapped in `.editorial > .editorial-frame`.
 
 ### Duplicated Markup — the main maintenance hazard
 
@@ -135,12 +133,11 @@ on the current page (`aria-current="page"`, set statically per file). It is
 offsets that reference `--header-height` are the sticky outline top and the heading
 `scroll-margin-top` in `editorial.css`.
 
-- **Home** carries `data-overlay`: the bar is `position: fixed` and transparent over the
-  Wanderer collage (ink type, the sky is pale), and `initHeaderScroll()` adds `.is-solid`
-  once the `.hero` has scrolled out from under it.
-- **Every other page** places the header above the frame as a full-width solid strip
-  with the standard hairline (no dotted grid beside it), its inner row aligned to the
-  frame's 1440px width and 64px gutter; inactive labels use `--editorial-muted`.
+- **Every page**, home included, places the header above the frame as a full-width solid
+  strip with the standard hairline (no dotted grid beside it), its inner row aligned to the
+  frame's 1440px width and 64px gutter; inactive labels use `--editorial-muted`. The home
+  page's transparent overlay mode (`data-overlay` / `.is-solid`) went with the Wanderer hero
+  in November 2026.
 - `initHeaderScroll()` (`scroll-effects.js`) toggles `.is-hidden` while scrolling down past
   `HEADER_HIDE_THRESHOLD` and removes it on any upward scroll; `:focus-within` overrides
   the hidden state for keyboard users. No hamburger: at 480px the four labels drop to 10px
@@ -166,13 +163,13 @@ offsets that reference `--header-height` are the sticky outline top and the head
    blocks with the light/dark syntax palettes, tables, post end, section rows, quote, CTA,
    notebook cells, diagrams/comparisons/checklists, and one `RESPONSIVE: EDITORIAL` block.
    Add new components here, scoped to their own class, not to a page.
-7. **Page CSS** — `home.css` (collage hero only) and `about.css` (career arc, stack marquee,
-   philosophy grid). Responsive overrides live at the bottom of each file.
+7. **Page CSS** — `about.css` (career arc, stack marquee, philosophy grid). Responsive
+   overrides live at the bottom of the file. The home page has no page CSS.
 
 ### JS Module Wiring
 
-`src/js/main.js` statically imports Lucide, `scroll-effects.js`, `footer-watermark.js`,
-and `wanderer-parallax.js`. It owns icon init, the theme toggle, the header scroll states,
+`src/js/main.js` statically imports Lucide, `scroll-effects.js` and `footer-watermark.js`.
+It owns icon init, the theme toggle, the header scroll states,
 and the delegated code-copy handler (`[data-action="copy-code"]`; the button's
 `data-copied-html` is what it shows for two seconds), and registers global
 `error`/`unhandledrejection` handlers. It lazy-imports `dna-helix.js` when `#dna-canvas`
@@ -184,8 +181,7 @@ exists (about page); the import fails soft and hides the canvas without WebGL.
 | `feed.js` | `initFeed()`, `postCard()`, `tutorialCard()`, `projectCard()`, `rows()`, `esc()`, `formatDate()` | The one listing controller and the three card builders. `initFeed({ source, card, filter, searchFields, lead })` renders into the fixed ids the listing pages share (`#feed`, `#feed-lead`, `#feed-grid`, `#feed-more`, `#feed-tags`, `#blog-search`, `#blog-empty`); `filter.field` is the item field the pills filter on and `?<param>=` preselects one. `PAGE_SIZE = 6` |
 | `home-feed.js` | — (self-executing) | Fills `#home-posts`, `#home-tutorials`, `#home-projects` with the two newest items of each JSON source via `rows()`; hides the section when a source is empty or fails |
 | `dna-helix.js` | `initDnaHelix()` | About-page Career Arc helix. Transparent renderer so the page surface shows through. Pauses on tab hide; respects reduced motion. Constants: `HELIX_RADIUS`, `TWIST_PER_STEP`, `ROTATION_SPEED` |
-| `wanderer-parallax.js` | `initWandererParallax()` | Landing-hero collage. Reads `data-depth` (pointer parallax) and `data-rise` (scroll separation) off each layer, so layers are added or reordered in HTML alone. Writes offset **and** overscale into one `transform` — a standalone CSS `scale` plus a JS `transform` are two sources of truth for one box and the layers silently stop painting. Constants: `POINTER_RANGE`, `POINTER_LERP`, `OVERSCALE` |
-| `footer-watermark.js` | `initFooterWatermark()` | Footer statement as a halftone dot field that scatters from the pointer and springs back. Samples the element's own computed font/align/wrap so dots land where the CSS text sat. Gated on the glyph ink box, not the element box |
+| `footer-watermark.js` | `initFooterWatermark()` | Footer statement as a halftone dot field that scatters from the pointer and springs back. Samples the element's own computed font/align/wrap so dots land where the CSS text sat. Gated on the glyph ink box, not the element box. Dot ink is read from `--surface-ink-rgb` on every paint and repainted on a `data-theme` change, so it follows the toggle |
 | `notebook-renderer.js` | — (self-executing) | Loaded only by `tutorials/view.html`. Markdown→HTML for notebook cells (its own regex highlighter emits `.keyword/.function/.string/.number/.comment`, which `editorial.css` maps onto the same GitHub-light/dark values as the `hljs-*` classes), DOMPurify sanitization, hero/crumbs/tags, h2+h3 outline (leading emoji stripped), hash jump via `markScriptedScroll()`, "More tutorials" row via `tutorialCard()`. Its old copy handler is gone; `main.js` delegates |
 
 The former `three-setup.js`, `quote-system.js`, `cyberpunk-backdrop.js`, `utils.js` and
@@ -214,8 +210,11 @@ detail page, so their title is not a link and the "View code" / "Live demo" pill
 
 ### Home Page
 
-The Wanderer collage hero (`home.css`, unchanged) hands off to the editorial frame:
-pull quote → "Latest articles" → "Tutorials" → "Recent work" → CTA. Each content section
+No hero: the page opens straight into the editorial frame with a `.feed-masthead`
+holding only the name as the page's h1 → pull quote → "Latest articles" → "Tutorials" →
+"Recent work" → CTA. The Wanderer collage hero, its parallax module, layer
+images and the `tools/hero-layers/` pipeline were removed at the user's request in
+November 2026; do not bring back an image hero. Each content section
 is a `.feed-section` (`.feed-section-head.editorial-rule` with an h2 and a "View all"
 mono link, then an empty container) that `home-feed.js` fills from the same JSON the
 listing pages use, so publishing a post or notebook updates the home page with no HTML
@@ -232,7 +231,7 @@ a `.editorial` wrapper and reads the `--editorial-*` tokens in `variables.css` (
 rules, chip, 4/6px radii, 800px measure, 1000px wide column, 1440px frame). The site
 footer sits outside the wrapper. The accent is the site's own blue, not Cloudflare orange.
 
-- **Frame:** `.editorial` paints a dotted grid; `.editorial-frame` is a white 1440px column
+- **Frame:** `.editorial` paints a dotted grid; `.editorial-frame` is a 1440px `--surface` column
   with dashed side rules. `.editorial-rule` is the dashed horizontal divider.
 - **Listing (`blog/index.html`):** masthead → search + tag pills (derived from post tags;
   `?tag=` pre-selects one) → newest post full-width as `.feed-lead` → two-column
@@ -252,14 +251,16 @@ footer sits outside the wrapper. The accent is the site's own blue, not Cloudfla
   `dashed` border, so the dash length is adjustable. `.editorial-rule` draws a rule that
   bleeds the full viewport width with a small hollow square where it crosses each frame
   edge; put it on any element that spans the full frame (`.feed-row`, masthead, crumbs,
-  `.post-grid`). `--editorial-gutter` is the white between a rule and the content beside it.
+  `.post-grid`). The hollow squares are two token-painted gradient layers (`--surface` over
+  `--editorial-rule`), so they theme themselves; never go back to a data-URL SVG with literal
+  fills. `--editorial-gutter` is the space between a rule and the content beside it.
 - **Notebook viewer (`tutorials/view.html`):** the post shell again (crumbs Tutorials ›
   tags, `.post-grid`, hero with date / difficulty / duration / cell count, `.post-end`,
   sticky outline, "More tutorials" row). Code cells are the same light framed
   `.code-block` with the execution number `[n]` in the top band and an icon-only copy
   button; outputs (`.nb-output*`) hang beneath in the same frame on the zebra tint.
 - **Article body overrides** live in `editorial.css` under `.editorial .article-body`: light
-  framed code blocks (white, 1px rule, copy button revealed on hover, GitHub-light
+  framed code blocks (`--paper` fill, 1px rule, copy button revealed on hover, GitHub-light
   `hljs-*` palette), grey inline-code chips, hairline zebra tables, accent-underlined
   links, and a `.heading-anchor` link icon in the left gutter of every h2/h3.
 - The inline module imports `initTocHighlight`/`initSmoothScroll`/`markScriptedScroll`
@@ -275,31 +276,11 @@ footer sits outside the wrapper. The accent is the site's own blue, not Cloudfla
 
 Masthead (`.feed-masthead.about-masthead`: label, name, role, one paragraph) → Career arc
 (`.career-arc-layout`: `#dna-canvas` helix left, title + prose right) → tech stack marquee
-(`about.css`; the Simple Icons set is served white, so `.stack-icon` inverts in the light
-theme and not in the dark one) → Art inspirations and Current interests as three-up
+(`about.css`; the Simple Icons set is served white and reads as served on both the blue
+and the black page) → Art inspirations and Current interests as three-up
 `.feed-row-3` rows of static `.feed-card`s (h3, no stretched link) → Learning philosophy
 (`.philosophy-grid`: quote + prose | numbered `.principles`). The shader hero, rainbow
 divider, gradient art tiles and coloured interest icons are gone.
-
-## Landing Hero Collage
-
-`index.html` alone carries `.hero-wanderer`: six cut-out layers of Friedrich's
-*Wanderer above the Sea of Fog* (1818, public domain) stacked back-to-front, driven
-by `wanderer-parallax.js`, over a `.wanderer-scrim` that keeps light type legible on
-the near-white fog band, closed by a `.wanderer-tear` ragged edge that hands off to
-the light page below.
-
-- Layers live in `public/hero/wanderer/` at **2560×1440**, matching the 16:9 source, so
-  the hero crops almost nothing. Reframing is `object-position` alone, never a regenerate.
-- Hero content is bottom-aligned and the scroll indicator hidden: the wanderer stands dead
-  centre of the painting, which is where a centred headline would otherwise sit on top of
-  him. The `.hero-wanderer` block must stay **after** the `.hero` rules in `home.css` —
-  same specificity, so source order decides whether those overrides apply at all.
-- `01-sky` is the whole painting (opaque) so parallax can never open a hole; only
-  the figure is inpainted out of it, softened to read as fog.
-- `tools/hero-layers/` regenerates the layers from the source via depth-map
-  slicing. The source painting is gitignored (`art-source/`); the layers are
-  committed, so a normal build never runs the pipeline.
 
 ## Security
 
@@ -327,17 +308,23 @@ the post loads and injects `BlogPosting` JSON-LD. `public/robots.txt` is committ
 
 ## Key Conventions
 
-- **Two themes, one token block each.** `variables.css` defines the light values on
+- **Two themes, one token block each.** Light is blue (`#0000FF` ground, white ink, white
+  accent); dark is true black (`#000000`). Code blocks, notebook outputs and diagram figures
+  are printed matter: `editorial.css` points their editorial ramp at the `--paper*` tokens,
+  which keep the original ink-on-white look on the blue page and alias the page ramp on black.
+  `variables.css` defines the light values on
   `:root` and the dark ones on `:root[data-theme="dark"]` (surface palette, legacy
   `--color-text-*`, code surfaces, `--editorial-*`, shadows). `public/theme-init.js` runs
   first in every `<head>` (classic script from `public/`, so the strict-CSP pages can load
   it) and sets `data-theme` from `localStorage['sushi-theme']` or the system scheme;
   `initThemeToggle()` in `main.js` wires the header's moon/sun button, persists the choice,
-  and updates `<meta name="theme-color">`. Things that intentionally do not flip: the
-  Wanderer collage and the header type over it (ink on a pale sky), the inline SVG
-  diagrams (white "printed" figures in both themes), and the Archify viewers. Dark-only
-  rules are grouped under `:root[data-theme="dark"]` in `components.css` (theme icon),
-  `editorial.css` (GitHub-dark syntax palette, corner markers) and `about.css` (stack icons).
+  and sets `<meta name="theme-color">` from the computed `--surface`. The static
+  `theme-color` meta in all seven `<head>`s holds the light `--surface` hex (the value
+  before JS runs), so a change to the light surface means editing those seven too. Things
+  that intentionally do not flip: the inline SVG diagrams (white "printed" figures in both
+  themes) and the Archify viewers. Dark-only rules are grouped under
+  `:root[data-theme="dark"]` in `components.css` (theme icon) and `editorial.css` (GitHub-dark
+  syntax palette).
 - **Tokens only, including surfaces.** Pull colors, spacing, type, radii, shadows, and
   transitions from `variables.css`; `DESIGN_RULES.md` documents each one. The site's
   default look is the **light theme** driven entirely by the surface palette in `variables.css`
@@ -347,7 +334,7 @@ the post loads and injects `BlogPosting` JSON-LD. `public/robots.txt` is committ
   flips from that one block. Inside `.editorial` (which is now every page body) prefer the
   `--editorial-*` tokens (ink / text / body / muted / rule / zebra / accent, gutter,
   measure, radii); the surface tokens remain underneath for the header and footer.
-- **Code is light and framed everywhere** (`.editorial .code-block`: white, 1px rule,
+- **Code is light and framed everywhere** (`.editorial .code-block`: `--paper` fill, 1px rule,
   GitHub-light `hljs-*` palette, GitHub-dark under `[data-theme="dark"]`). The old dark
   `--code-surface*` tokens and One Dark palette were removed; do not paint a code surface
   with a literal colour.

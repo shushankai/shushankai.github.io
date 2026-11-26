@@ -8,7 +8,6 @@
 
 import { icons, createElement } from 'lucide';
 import { initFooterWatermark } from './footer-watermark.js';
-import { initWandererParallax } from './wanderer-parallax.js';
 import {
   initScrollAnimations,
   initReadingProgress,
@@ -87,7 +86,9 @@ function initThemeToggle() {
 
   const apply = (theme) => {
     root.dataset.theme = theme;
-    if (themeColor) themeColor.content = theme === 'dark' ? '#111111' : '#FFFFFF';
+    // Browser chrome takes the page surface, so it follows variables.css with no second copy.
+    const surface = window.getComputedStyle(root).getPropertyValue('--surface').trim();
+    if (themeColor && surface) themeColor.content = surface;
     buttons.forEach(b => b.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'));
   };
   apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
@@ -118,7 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initSmoothScroll();
   initTocHighlight();
   initFooterWatermark();
-  initWandererParallax();
 
   // Lazy-load the Three.js helix only where its container exists (about page)
   const dnaCanvas = document.getElementById('dna-canvas');

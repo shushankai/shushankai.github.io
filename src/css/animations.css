@@ -106,12 +106,6 @@ html:not(.animations-ready) [data-animate] {
 [data-delay="500"] { transition-delay: 500ms !important; }
 [data-delay="600"] { transition-delay: 600ms !important; }
 
-/* ========== HERO ENTRANCE ANIMATIONS ========== */
-.hero-content [data-animate] {
-  /* Hero items get faster, snappier transitions */
-  transition-duration: 0.6s;
-}
-
 /* ========== READING PROGRESS BAR ANIMATION ========== */
 .reading-progress {
   transition: width 0.15s linear;

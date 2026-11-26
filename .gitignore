@@ -14,5 +14,3 @@ Notes/
 .vite/
 .vscode/
 
-# Source artwork for derived hero layers (not shipped; layers live in public/)
-art-source/

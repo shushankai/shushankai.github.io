@@ -28,7 +28,6 @@ src/
     base.css            Global typography and layout
     components.css      Shared components (header, footer, buttons, cursor)
     animations.css      Scroll and transition animations
-    home.css            Home page styles
     blog.css            Blog page styles
     projects.css        Projects page styles
     about.css           About page styles

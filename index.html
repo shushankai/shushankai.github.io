@@ -16,35 +16,33 @@
   <meta property="og:site_name" content="sushi.lab">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@thisisshushank">
-  <meta name="theme-color" content="#C2BDB1">
+  <meta name="theme-color" content="#0000FF">
   <script src="/theme-init.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=EB+Garamond:wght@700&family=Playfair+Display:wght@700&family=Bodoni+Moda:wght@700&family=Bevan&family=Archivo+Black&family=VT323&text=Sacdhknprsuy&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/css/variables.css">
   <link rel="stylesheet" href="/src/css/reset.css">
   <link rel="stylesheet" href="/src/css/base.css">
   <link rel="stylesheet" href="/src/css/components.css">
   <link rel="stylesheet" href="/src/css/animations.css">
   <link rel="stylesheet" href="/src/css/editorial.css">
-  <link rel="stylesheet" href="/src/css/home.css">
 </head>
 <body>
   <!--
-    DIRECTION CONTRACT — home (Experience above, Read below)
-    THESIS: The Wanderer collage is the front door; everything under it is the site's
-    drafting sheet — a pull quote, then the newest writing, notebooks and work as rows of
-    the same editorial cards the listings use, filled from the same data.
+    DIRECTION CONTRACT — home
+    THESIS: The home page is the site's drafting sheet from the first pixel — a pull
+    quote, then the newest writing, notebooks and work as rows of the same editorial
+    cards the listings use, filled from the same data.
     OWN-WORLD: the site's editorial world — Inter Tight display, Inter body, JetBrains
-    Mono labels, white frame with bleeding dashed rules, one blue; user-extended site-wide
-    on 2026-09-12. The collage keeps its own painting light in both themes.
-    STORY: Arrive; read one line of intent; see what is newest; go read it.
-    FIRST VIEWPORT: the collage with the split name and the transparent header bar.
+    Mono labels, the frame with bleeding dashed rules, one blue; user-extended site-wide
+    on 2026-09-12. The Wanderer collage hero was removed at the user's request 2026-11-27.
+    STORY: Arrive; see whose lab this is; read one line of intent; see what is newest; go read it.
+    FIRST VIEWPORT: header strip; the name (h1) on its rule; the pull quote.
     FORM: extension of the blog surfaces, user-directed; no seed rolled.
     FINISH: reviewed by the finish reviewer 2026-09-12 (fix → applied); DESIGN.md refreshed
   -->
-  <header class="site-header" data-overlay>
+  <header class="site-header">
     <div class="site-header-inner">
       <a href="/" class="site-header-brand">sushi<span class="logo-dot">.</span>lab</a>
       <div class="site-header-right">
@@ -61,89 +59,13 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero hero-wanderer">
-    <!-- Decorative collage, cut from Friedrich's "Wanderer above the Sea of
-         Fog" (1818, public domain) by depth-map slicing — see
-         tools/hero-layers/. Order is back-to-front; data-depth drives pointer
-         parallax and data-rise drives scroll separation. -->
-    <div class="wanderer-stage">
-        <img class="wanderer-layer" data-depth="0.03" data-rise="0.22"
-             src="/hero/wanderer/01-sky.webp" alt="" width="2560" height="1440"
-             decoding="async" fetchpriority="high">  <!-- Sky -->
-        <img class="wanderer-layer" data-depth="0.09" data-rise="0.16"
-             src="/hero/wanderer/02-peaks.webp" alt="" width="2560" height="1440"
-             decoding="async" fetchpriority="high">  <!-- Distant peaks -->
-        <img class="wanderer-layer" data-depth="0.18" data-rise="0.10"
-             src="/hero/wanderer/03-fog.webp" alt="" width="2560" height="1440"
-             decoding="async" fetchpriority="high">  <!-- Sea of fog -->
-        <img class="wanderer-layer" data-depth="0.30" data-rise="0.02"
-             src="/hero/wanderer/04-rock-far.webp" alt="" width="2560" height="1440"
-             decoding="async" fetchpriority="high">  <!-- Far rock spur -->
-        <img class="wanderer-layer" data-depth="0.48" data-rise="-0.06"
-             src="/hero/wanderer/05-rock-near.webp" alt="" width="2560" height="1440"
-             decoding="async" fetchpriority="high">  <!-- Near outcrop -->
-        <!-- Scrim and title are the last things before the wanderer, so only he
-             paints over the name. Sitting any further back veiled the type: the
-             fog occupies the middle of the frame at several depths, and those
-             bands are translucent. -->
-        <div class="wanderer-scrim" aria-hidden="true"></div>
-        <div class="wanderer-title" data-depth="0.52" data-rise="-0.08" data-overscale="1">
-          <!-- One typeface per letter, sweeping chronologically left to right:
-               1500s humanist → 1700s transitional → 1798 Didone — the painting → 1800s Victorian slab → 1900s grotesque → 1970s CRT terminal → now.
-               aria-label carries the text so assistive tech reads words, not
-               seventeen separate letters. -->
-          <h1 class="hero-name-row" aria-label="Shushank Scrapyard"
-              data-animate="fade-up" data-delay="100">
-            <span class="hero-name-group">
-              <span class="hero-name" aria-hidden="true">
-                <span class="era era-blackletter">S</span>
-                <span class="era era-garamond">h</span>
-                <span class="era era-playfair">u</span>
-                <span class="era era-playfair">s</span>
-                <span class="era era-playfair">h</span>
-                <span class="era era-bodoni">a</span>
-                <span class="era era-bodoni">n</span>
-                <span class="era era-bodoni">k</span>
-              </span>
-            </span>
-            <span class="hero-name-group">
-              <span class="hero-name" aria-hidden="true">
-                <span class="era era-bodoni">S</span>
-                <span class="era era-bevan">c</span>
-                <span class="era era-bevan">r</span>
-                <span class="era era-archivo">a</span>
-                <span class="era era-archivo">p</span>
-                <span class="era era-vt323">y</span>
-                <span class="era era-vt323">a</span>
-                <span class="era era-grotesk">r</span>
-                <span class="era era-grotesk">d</span>
-              </span>
-            </span>
-          </h1>
-        </div>
-        <img class="wanderer-layer" data-depth="0.55" data-rise="-0.10"
-             src="/hero/wanderer/06-figure.webp" alt="" width="2560" height="1440"
-             decoding="async" fetchpriority="high">  <!-- The wanderer -->
-    </div>
-    <div class="wanderer-tear" aria-hidden="true">
-      <svg viewBox="0 0 1200 60" preserveAspectRatio="none" focusable="false">
-        <path d="M0,60 L0,23.3 L14,26.0 L25,13.8 L51,14.6 L77,13.2 L103,19.2 L114,27.5 L125,20.1 L151,27.1 L177,15.7 L191,35.0 L217,47.0 L243,33.3 L254,48.1 L265,32.2 L279,22.0 L293,31.5 L319,22.7 L333,14.9 L359,35.3 L376,14.7 L387,32.4 L413,18.8 L439,27.2 L456,28.7 L477,24.7 L491,41.2 L505,14.1 L522,31.0 L539,38.7 L556,34.1 L567,15.5 L588,17.3 L605,16.8 L626,27.0 L637,40.1 L663,41.0 L680,23.9 L697,33.6 L723,41.3 L734,42.9 L751,29.0 L762,13.3 L779,35.6 L800,21.8 L821,44.7 L838,11.9 L859,24.5 L885,15.4 L896,19.3 L913,15.9 L927,26.1 L948,14.1 L969,26.3 L986,44.6 L1007,43.8 L1024,37.8 L1041,36.9 L1062,47.4 L1076,14.2 L1090,19.8 L1104,11.5 L1130,17.9 L1147,11.2 L1168,31.3 L1194,32.5 L1200,30 L1200,60 Z" />
-      </svg>
-    </div>
-    <div class="hero-scroll-indicator" data-animate="fade-in" data-delay="600">
-      <svg class="apple-mouse-icon" viewBox="0 0 24 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="1.5" y="1.5" width="21" height="37" rx="10.5" stroke="currentColor" stroke-width="2"/>
-        <line x1="12" y1="1.5" x2="12" y2="16" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-      </svg>
-      <span>scroll</span>
-    </div>
-  </section>
-
-  <!-- Quote Section -->
-  <!-- Everything below the collage is the editorial frame -->
+  <!-- Everything below the header is the editorial frame -->
   <div class="editorial">
     <div class="editorial-frame">
+
+      <header class="feed-masthead editorial-rule">
+        <h1>Shushank Singh</h1>
+      </header>
 
       <section class="editorial-quote editorial-rule" aria-label="Lab philosophy">
         <blockquote>

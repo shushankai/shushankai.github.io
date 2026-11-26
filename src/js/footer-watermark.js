@@ -26,9 +26,6 @@ const SPRING = 0.055; // pull back toward home
 const DAMPING = 0.88; // velocity retained per frame
 const SETTLE_EPSILON = 0.01; // below this the field is considered at rest
 
-/** Dot ink. Must track --surface-ink-rgb in variables.css. */
-const DOT_INK = '17, 17, 17';
-
 const REST_ALPHA = 0.2;
 const LIT_ALPHA = 0.8;
 const LIT_DISTANCE_RATIO = 0.145; // displacement that reaches full brightness
@@ -171,6 +168,8 @@ export function initFooterWatermark() {
   function paint() {
     ctx.clearRect(0, 0, width, height);
     if (!dots.length) return;
+    // Read per paint, so the dots always match the current theme's ink.
+    const ink = window.getComputedStyle(document.documentElement).getPropertyValue('--surface-ink-rgb').trim();
 
     // One path per brightness bucket keeps this to a handful of fills instead
     // of one per dot.
@@ -186,7 +185,7 @@ export function initFooterWatermark() {
 
     for (const [bucket, members] of buckets) {
       const alpha = REST_ALPHA + (LIT_ALPHA - REST_ALPHA) * (bucket / 8);
-      ctx.fillStyle = `rgba(${DOT_INK}, ${alpha.toFixed(3)})`;
+      ctx.fillStyle = `rgba(${ink}, ${alpha.toFixed(3)})`;
       ctx.beginPath();
       for (const dot of members) {
         ctx.moveTo(dot.x + dotRadius, dot.y);
@@ -271,6 +270,12 @@ export function initFooterWatermark() {
   const footer = el.closest('.footer') || el;
   footer.addEventListener('pointermove', onPointerMove, { passive: true });
   footer.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
+  // The theme toggle swaps the ink token; a field at rest has no frame coming, so repaint now.
+  new window.MutationObserver(paint).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(
