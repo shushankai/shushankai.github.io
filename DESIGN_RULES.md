@@ -283,7 +283,7 @@ Use the tag tint background table above for color pairing.
 - Section spacing reduces: `--space-24` becomes `4rem` at 768px, `3rem` at 480px
 - Header height: `80px` desktop, `64px` mobile
 - Mobile nav: fullscreen overlay triggered by hamburger at 768px
-- Custom cursor disabled on touch devices (`@media (hover: none), (pointer: coarse)`)
+- Flight cursor only on fine hovering pointers; touch keeps the native cursor
 
 ---
 
@@ -333,11 +333,16 @@ Background `#0A0A0A`. Card grid with `1px solid #222` borders. Cards hover to `#
 
 ## Cursor
 
-Custom SVG cursors embedded as data URIs:
+The flight cursor (`src/js/flight-cursor.js`, styles in `components.css`) is a sprite that
+follows the pointer on a spring and banks toward its direction of travel like a plane,
+holding its heading when the pointer stops.
 
-- **Default**: White arrow cursor with black outline
-- **Pointer**: Hand cursor (white fill, black outline) on interactive elements
-- **Touch devices**: Falls back to system default (`cursor: auto`)
+- **Default**: navigation arrow (Lucide `navigation-2` geometry), hotspot at the tip
+- **Interactive** (`a[href]`, buttons, `summary`, `select`, `[role="button"]`): pointing hand, hotspot at the fingertip. The shape is the inherited `--cursor-shape` property (`arrow` | `hand`); a component that is not really a control sets `--cursor-shape: arrow` next to its `cursor: default`
+- **Press**: squashes to `0.82` and springs back
+- **Colours**: `--cursor-fill` (white) / `--cursor-ink` (black) in both themes, so it reads on blue, paper and black
+- **Native cursor kept**: text fields (I-beam) and the footer statement (plus, hotspot 13 13); the sprite hides there
+- **Touch, reduced motion, no JS**: native system cursor
 
 ---
 

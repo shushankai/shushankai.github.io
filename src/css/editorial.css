@@ -700,6 +700,7 @@ button.editorial-pill:hover {
   border: 0;
   padding: 0;
   cursor: default;
+  --cursor-shape: arrow; /* flight cursor: a label here, not a control */
 }
 
 /* The chevron only means something where the outline can collapse */
@@ -1630,6 +1631,7 @@ section.editorial-quote {
 
   .post-toc-toggle {
     cursor: pointer;
+    --cursor-shape: hand;
     margin-bottom: 0;
     color: var(--editorial-text);
   }

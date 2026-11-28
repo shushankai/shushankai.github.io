@@ -397,18 +397,33 @@ input:focus-visible {
   outline-offset: 4px;
 }
 
-/* ========== CUSTOM CURSOR (Figma-style) ========== */
-body {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='26' fill='none' viewBox='0 0 24 26'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M1.69 2.69a2.357 2.357 0 0 1 2.495-.54L21.47 8.632a2.357 2.357 0 0 1-.255 4.494l-7.271 1.818-1.818 7.27a2.357 2.357 0 0 1-4.494.256L1.15 5.185a2.357 2.357 0 0 1 .54-2.495Z' fill='%23fff'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M3.633 3.622A.786.786 0 0 0 2.62 4.633L9.103 21.92a.786.786 0 0 0 1.498-.086l2.047-8.185 8.185-2.046a.785.785 0 0 0 .086-1.498L3.633 3.622Z' fill='%23010101'/%3E%3C/svg%3E"), auto;
+/* ========== FLIGHT CURSOR ==========
+   flight-cursor.js draws the cursor as a sprite (an arrow, or a hand over
+   interactives) that banks toward its direction of travel, and adds
+   html.has-flight-cursor only for a fine hovering pointer without reduced
+   motion; everyone else keeps the native cursor. The script writes the
+   sprite's transform; CSS owns which shape shows where, the swap and the
+   colours. */
+
+/* Shape under the pointer, read by the script. :where() keeps it at zero
+   specificity so a component overrides it with a plain class rule (the
+   outline label in editorial.css is a button that is not a control on
+   desktop). Inherited, so a link's icon and text show the hand too. */
+:where(a[href], button, summary, select, [role="button"]) {
+  --cursor-shape: hand;
 }
 
-a,
-button,
-[role="button"],
-input[type="submit"],
-input[type="button"],
-select {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='29' fill='none' viewBox='0 0 28 29'%3E%3Cpath fill='%23fff' d='M6.84 21.83c-.47-.6-1.05-1.82-2.07-3.34-.58-.83-2.01-2.41-2.45-3.23a2.1 2.1 0 0 1-.25-1.67 2.2 2.2 0 0 1 2.39-1.67c.85.18 1.63.6 2.25 1.2.43.41.82.85 1.18 1.32.27.34.33.47.63.85.3.39.5.77.35.2-.11-.83-.31-2.23-.6-3.48-.21-.95-.26-1.1-.46-1.82s-.32-1.32-.54-2.13c-.2-.8-.35-1.62-.46-2.44a4.7 4.7 0 0 1 .43-3.08c.58-.55 1.44-.7 2.17-.37a4.4 4.4 0 0 1 1.57 2.17c.43 1.07.72 2.19.86 3.33.27 1.67.79 4.1.8 4.6 0-.61-.11-1.91 0-2.5.12-.6.54-1.1 1.12-1.33.5-.15 1.02-.19 1.53-.1.52.1.98.4 1.29.83.38.98.6 2 .63 3.05.04-.91.2-1.82.47-2.7.28-.39.68-.67 1.15-.8.55-.1 1.11-.1 1.66 0 .46.15.85.44 1.14.82.35.88.56 1.82.63 2.77 0 .23.12-.65.48-1.24a1.67 1.67 0 1 1 3.17 1.07v3.77c-.06.97-.2 1.94-.4 2.9-.29.85-.7 1.65-1.2 2.38-.8.9-1.48 1.92-1.98 3.02a6.67 6.67 0 0 0 .03 3.2c-.68.07-1.37.07-2.05 0-.65-.1-1.45-1.4-1.67-1.8a.63.63 0 0 0-1.13 0c-.37.64-1.18 1.79-1.75 1.85-1.12.14-3.42 0-5.23 0 0 0 .3-1.66-.39-2.27-.68-.6-1.38-1.3-1.9-1.76l-1.4-1.6Z'/%3E%3Cpath stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.25' d='M6.84 21.83c-.47-.6-1.05-1.82-2.07-3.34-.58-.83-2.01-2.41-2.45-3.23a2.1 2.1 0 0 1-.25-1.67 2.2 2.2 0 0 1 2.39-1.67c.85.18 1.63.6 2.25 1.2.43.41.82.85 1.18 1.32.27.34.33.47.63.85.3.39.5.77.35.2-.11-.83-.31-2.23-.6-3.48-.21-.95-.26-1.1-.46-1.82s-.32-1.32-.54-2.13c-.2-.8-.35-1.62-.46-2.44a4.7 4.7 0 0 1 .43-3.08c.58-.55 1.44-.7 2.17-.37a4.4 4.4 0 0 1 1.57 2.17c.43 1.07.72 2.19.86 3.33.27 1.67.79 4.1.8 4.6 0-.61-.11-1.91 0-2.5.12-.6.54-1.1 1.12-1.33.5-.15 1.02-.19 1.53-.1.52.1.98.4 1.29.83.38.98.6 2 .63 3.05.04-.91.2-1.82.47-2.7.28-.39.68-.67 1.15-.8.55-.1 1.11-.1 1.66 0 .46.15.85.44 1.14.82.35.88.56 1.82.63 2.77 0 .23.12-.65.48-1.24a1.67 1.67 0 1 1 3.17 1.07v3.77c-.06.97-.2 1.94-.4 2.9-.29.85-.7 1.65-1.2 2.38-.8.9-1.48 1.92-1.98 3.02a6.67 6.67 0 0 0 .03 3.2c-.68.07-1.37.07-2.05 0-.65-.1-1.45-1.4-1.67-1.8a.63.63 0 0 0-1.13 0c-.37.64-1.18 1.79-1.75 1.85-1.12.14-3.42 0-5.23 0 0 0 .3-1.66-.39-2.27-.68-.6-1.38-1.3-1.9-1.76l-1.4-1.6Z' clip-rule='evenodd'/%3E%3Cpath fill='%23000' d='M20.65 22.3v-6.24c0-.38-.31-.68-.7-.68-.37 0-.68.3-.68.68v6.23c0 .38.3.68.69.68.38 0 .69-.3.69-.68ZM17.2 22.3l-.04-6.25a.67.67 0 1 0-1.34.01l.04 6.24a.67.67 0 1 0 1.34 0ZM12.37 16.07l.04 6.22c0 .38.3.68.67.68.37 0 .67-.3.67-.68l-.04-6.23c0-.38-.3-.68-.67-.68-.37 0-.67.31-.67.69Z'/%3E%3C/svg%3E"), pointer;
+/* The sprite replaces the native cursor everywhere except text fields (the
+   I-beam places the caret) and the scatter statement (plus cursor below). The
+   script hides the sprite wherever the computed cursor is not none, so this
+   selector is the one list of native-cursor regions. */
+.has-flight-cursor,
+.has-flight-cursor :not(input, textarea, .footer-brand-watermark, .footer-brand-watermark *) {
+  cursor: none !important;
+}
+
+.has-flight-cursor :is(input, textarea) {
+  cursor: text;
 }
 
 /* Plus cursor over the scatter statement: the 13 13 hotspot puts the aim
@@ -417,12 +432,53 @@ select {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' fill='none' viewBox='0 0 26 26'%3E%3Cpath stroke='%23000' stroke-width='4' stroke-linecap='round' d='M13 3.5v19M3.5 13h19'/%3E%3Cpath stroke='%23fff' stroke-width='1.75' stroke-linecap='round' d='M13 3.5v19M3.5 13h19'/%3E%3C/svg%3E") 13 13, crosshair;
 }
 
-/* Disable custom cursor on touch devices */
-@media (hover: none), (pointer: coarse) {
-  body,
-  a, button, [role="button"],
-  input[type="submit"], input[type="button"],
-  select {
-    cursor: auto;
-  }
+.flight-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000; /* above the reading progress bar (200), the site's top layer */
+  pointer-events: none;
+  transform-origin: 0 0; /* the hotspot: the sprite turns and squashes about the pointer */
+  will-change: transform;
+}
+
+.flight-cursor-shape {
+  position: absolute;
+  max-width: none; /* the reset's svg max-width: 100% would collapse it in the zero-width sprite */
+  overflow: visible;
+  fill: var(--cursor-fill);
+  stroke: var(--cursor-ink);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.72) rotate(-12deg);
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Offset each shape by its hotspot so the tip / fingertip lands on the
+   pointer, and swap it about that same point. */
+.flight-cursor-arrow {
+  left: -12px;
+  top: -2px;
+  transform-origin: 12px 2px;
+}
+
+.flight-cursor-hand {
+  left: -8.6px;
+  top: -2px;
+  transform-origin: 8.6px 2px;
+}
+
+.flight-cursor-crease {
+  fill: var(--cursor-ink);
+  stroke: none;
+}
+
+.flight-cursor[data-shape="arrow"] .flight-cursor-arrow,
+.flight-cursor[data-shape="hand"] .flight-cursor-hand {
+  opacity: 1;
+  transform: none;
 }

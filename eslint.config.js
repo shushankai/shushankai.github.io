@@ -20,6 +20,8 @@ export default [
         IntersectionObserver: 'readonly',
         ResizeObserver: 'readonly',
         HTMLElement: 'readonly',
+        Element: 'readonly',
+        performance: 'readonly',
         fetch: 'readonly',
         URL: 'readonly',
         URLSearchParams: 'readonly',

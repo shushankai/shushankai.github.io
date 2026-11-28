@@ -81,6 +81,13 @@
   --paper-accent: #4263EB;
   --paper-accent-ink: #FFFFFF;
 
+  /* ---------- Cursor ----------
+     The flight cursor (flight-cursor.js) crosses the blue page, white paper and
+     the black theme, so like a system cursor it stays white with a black
+     outline in both themes; the dark block deliberately does not redefine these. */
+  --cursor-fill: #FFFFFF;
+  --cursor-ink: #000000;
+
   /* Borders */
   --color-border: #4040FF;
   --color-border-alt: #4D4DFF;

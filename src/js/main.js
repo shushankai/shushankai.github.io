@@ -1,6 +1,6 @@
 /**
  * @file Main entry point — orchestrates all site modules.
- * @description Initializes Lucide icons, the site header and theme, scroll effects,
+ * @description Initializes Lucide icons, the site header and theme, the flight cursor, scroll effects,
  * the about-page helix (lazy-loaded), and code copy handlers. Registers global error
  * handlers for graceful degradation.
  * @module main
@@ -8,6 +8,7 @@
 
 import { icons, createElement } from 'lucide';
 import { initFooterWatermark } from './footer-watermark.js';
+import { initFlightCursor } from './flight-cursor.js';
 import {
   initScrollAnimations,
   initReadingProgress,
@@ -113,6 +114,7 @@ function initThemeToggle() {
 document.addEventListener('DOMContentLoaded', () => {
   initLucideIcons();
   initThemeToggle();
+  initFlightCursor();
   initHeaderScroll();
   initScrollAnimations();
   initReadingProgress();

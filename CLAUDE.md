@@ -154,7 +154,8 @@ offsets that reference `--header-height` are the sticky outline top and the head
    the full token reference.
 2. **`reset.css`** — box-sizing, margin resets, `html { overflow-x: hidden }`
 3. **`base.css`** — global type, `.container`, `.section`, utilities, `body { overflow-x: clip }`
-4. **`components.css`** — site header, footer, custom cursor, `:focus-visible`. Nothing else:
+4. **`components.css`** — site header, footer, the flight cursor (sprite shapes plus the one
+   selector listing where a native cursor shows through), `:focus-visible`. Nothing else:
    the old buttons, cards, tags, blobs, search box, sidebar cards and listing chrome were
    deleted with the surfaces that used them.
 5. **`animations.css`** — `[data-animate]` reveals, stagger delays, `prefers-reduced-motion`
@@ -168,8 +169,8 @@ offsets that reference `--header-height` are the sticky outline top and the head
 
 ### JS Module Wiring
 
-`src/js/main.js` statically imports Lucide, `scroll-effects.js` and `footer-watermark.js`.
-It owns icon init, the theme toggle, the header scroll states,
+`src/js/main.js` statically imports Lucide, `scroll-effects.js`, `footer-watermark.js` and
+`flight-cursor.js`. It owns icon init, the theme toggle, the header scroll states,
 and the delegated code-copy handler (`[data-action="copy-code"]`; the button's
 `data-copied-html` is what it shows for two seconds), and registers global
 `error`/`unhandledrejection` handlers. It lazy-imports `dna-helix.js` when `#dna-canvas`
@@ -181,6 +182,7 @@ exists (about page); the import fails soft and hides the canvas without WebGL.
 | `feed.js` | `initFeed()`, `postCard()`, `tutorialCard()`, `projectCard()`, `rows()`, `esc()`, `formatDate()` | The one listing controller and the three card builders. `initFeed({ source, card, filter, searchFields, lead })` renders into the fixed ids the listing pages share (`#feed`, `#feed-lead`, `#feed-grid`, `#feed-more`, `#feed-tags`, `#blog-search`, `#blog-empty`); `filter.field` is the item field the pills filter on and `?<param>=` preselects one. `PAGE_SIZE = 6` |
 | `home-feed.js` | — (self-executing) | Fills `#home-posts`, `#home-tutorials`, `#home-projects` with the two newest items of each JSON source via `rows()`; hides the section when a source is empty or fails |
 | `dna-helix.js` | `initDnaHelix()` | About-page Career Arc helix. Transparent renderer so the page surface shows through. Pauses on tab hide; respects reduced motion. Constants: `HELIX_RADIUS`, `TWIST_PER_STEP`, `ROTATION_SPEED` |
+| `flight-cursor.js` | `initFlightCursor()` | Replaces the native cursor with a sprite that follows the pointer on a spring and banks toward its direction of travel, holding its heading at rest; a squash on press. Fine hovering pointers without reduced motion only (adds `html.has-flight-cursor` on the first mouse move). CSS decides what shows where: the inherited `--cursor-shape` property names the shape (`components.css` sets `hand` on clickables at zero specificity; `.post-toc-toggle` overrides it to `arrow` on desktop), and the sprite steps aside wherever the computed `cursor` is not `none` (text fields, the footer statement's plus). White with a black outline in both themes (`--cursor-fill` / `--cursor-ink`). Constants: `STIFFNESS`, `DAMPING`, `BANK_FULL_SPEED`, `TURN_RATE`, `PRESS_SCALE` |
 | `footer-watermark.js` | `initFooterWatermark()` | Footer statement as a halftone dot field that scatters from the pointer and springs back. Samples the element's own computed font/align/wrap so dots land where the CSS text sat. Gated on the glyph ink box, not the element box. Dot ink is read from `--surface-ink-rgb` on every paint and repainted on a `data-theme` change, so it follows the toggle |
 | `notebook-renderer.js` | — (self-executing) | Loaded only by `tutorials/view.html`. Markdown→HTML for notebook cells (its own regex highlighter emits `.keyword/.function/.string/.number/.comment`, which `editorial.css` maps onto the same GitHub-light/dark values as the `hljs-*` classes), DOMPurify sanitization, hero/crumbs/tags, h2+h3 outline (leading emoji stripped), hash jump via `markScriptedScroll()`, "More tutorials" row via `tutorialCard()`. Its old copy handler is gone; `main.js` delegates |
 
@@ -324,7 +326,7 @@ the post loads and injects `BlogPosting` JSON-LD. `public/robots.txt` is committ
   `theme-color` meta in all seven `<head>`s holds the light `--surface` hex (the value
   before JS runs), so a change to the light surface means editing those seven too. Things
   that intentionally do not flip: the inline SVG diagrams (white "printed" figures in both
-  themes) and the Archify viewers. Dark-only rules are grouped under
+  themes), the cursor (white with a black outline, like a system cursor) and the Archify viewers. Dark-only rules are grouped under
   `:root[data-theme="dark"]` in `components.css` (theme icon) and `editorial.css` (GitHub-dark
   syntax palette).
 - **Tokens only, including surfaces.** Pull colors, spacing, type, radii, shadows, and
